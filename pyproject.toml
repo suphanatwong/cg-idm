@@ -1,0 +1,15 @@
+[project]
+name = "cgidm"
+version = "0.1.0"
+description = "Constraint-guided infectious disease model generation with local LLMs"
+requires-python = ">=3.9"
+dependencies = ["sympy>=1.12", "numpy", "scipy"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools]
+packages = ["cgidm", "cgidm.adapters"]
+
+[tool.setuptools.package-data]
+cgidm = ["templates/*.json"]
