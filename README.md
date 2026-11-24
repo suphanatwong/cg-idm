@@ -89,6 +89,37 @@ accepted). Totals `N` and `N_<group>` and the time variable `t` do not need to b
 | Vital dynamics | Birth/death parameters are present exactly when the spec asks for vital dynamics |
 | Interventions  | Each spec intervention appears in the parameters/ODEs, and its start time is encoded |
 
+ODE expressions are parsed with SymPy, with every identifier forced to a plain `Symbol` so that
+`S`, `I`, `E` and `N` are not read as SymPy built-ins.
+
+### Known limitations
+- **Birth/death names:** a parameter counts as a birth or death rate by its name alone, and a
+  bare `b` matches. In a host–vector model, a parameter named `b` for the biting rate would be
+  zeroed in the conservation check and flagged by the vital-dynamics check.
+- **Intervention check is loose:** it passes if the text contains `int`, `eff`, `vacc` or `pv`
+  anywhere, and the start-time check is a substring match (`100` also matches `1000`). Models
+  that leave out an intervention can still pass.
+- **Eval scoring:** `eval/run_eval.py` compares compartment and parameter names with the key,
+  not the equations. A correct model with different symbols (e.g. `beta` instead of `c*rho`)
+  is reported as both missing and extra.
+
+## How the code works
+`generate()` in `cgidm/pipeline.py` runs the whole pipeline:
+
+1. `parse_question()` (`parse.py`) sends the question to the LLM with a fixed JSON schema and
+   builds a `ProblemSpec`. This step is skipped when `spec=` is passed.
+2. `select_template()` picks a template name with if/else rules. `load_templates()` reads
+   every `cgidm/templates/*.json`, which use the same format as the output.
+3. The compose prompt (`_COMPOSE`) gives the LLM the spec and the template's JSON and asks for
+   a `ModelSpec`.
+4. `verify()` (`verify.py`) runs every check and returns a list of issue strings.
+5. While issues remain (at most `max_repairs` times), the repair prompt (`_REPAIR`) sends the
+   model and its issues back to the LLM, and the result is verified again.
+
+It returns `(model, spec, remaining_issues)`. All LLM calls go through `chat_json()` in
+`llm.py`, which calls Ollama in JSON mode at temperature 0. It strips `<think>…</think>` blocks
+and parses the first `{…}` in the reply.
+
 ## idm integration
 `cgidm/adapters/idm_adapter.py` provides a drop-in `modal_structure_agent(state)` for the idm
 pipeline:
