@@ -145,6 +145,100 @@ the LLM)
 | `staged_periods`, `demography` (closed / births_deaths), `disease_mortality`, `forcing` (set: seasonal, term_time, seasonal_births), `interventions` (set: vaccination, prophylaxis, treatment, quarantine, newborn / random / pulse / targeted vaccination, culling), `outcomes` (set: hospitalization, death) | | 2 |
 | `transmission_scaling` (frequency / density), `imports` | | 1 |
 
+**How the weights work**
+
+A weight is the **cost of handing one mismatch to the LLM**. Selection does not ask "which
+template is most similar to the problem?" but "which template, after the deterministic
+modifiers have done what they can, leaves the LLM the least (and least risky) rewriting?".
+The weight of a facet estimates how much of the ODE system has to change to fix a mismatch in
+it, and therefore how likely the LLM is to get that change wrong.
+
+**The cost formula** (`ontology.differences`, summed in `catalog.select`):
+
+```
+cost(template + modifiers) =   Σ  weight(f)                       over single-valued facets f
+                                  where planned[f] ≠ wanted[f]
+                             + Σ  weight(f) × |planned[f] △ wanted[f]|   over set facets f
+                             + weight(population_structure)        if the spec names groups and the
+                                                                   template has fixed groups of its own
+```
+
+Five properties follow from this formula:
+
+1. **Only the features left after the modifiers count.** `_plan()` first applies every
+   accepted modifier the spec wants, and the cost is measured on the *planned* features,
+   not on the raw card. A feature that a modifier can add deterministically (births and
+   deaths, vaccination, risk groups, …) therefore costs nothing. Weights only rank what the
+   LLM would still have to write. This is why a bare `basic/seir` competes with published
+   models that already have births and deaths built in.
+2. **Missing and extra features cost the same.** A mismatch is a mismatch in either
+   direction. A template with a latent period, when the problem has none, costs 3 just as a
+   template without one does when the problem needs it, because the LLM would have to remove
+   `E` and rewire the flows. So the selector never picks a "bigger" model just because it
+   contains everything that was asked for.
+3. **Set facets are counted per value.** For `forcing`, `interventions` and `outcomes`, the
+   cost is the weight × the number of values in the symmetric difference. Wanting
+   `{vaccination, treatment}` from a template that has `{vaccination, culling}` costs
+   2 × 2 = 4 (add treatment, remove culling).
+4. **Weights are additive, so they encode trade-offs.** A heavy facet outweighs a pile of
+   light ones:
+   - `formalism` (8) is above every other weight. A template in the wrong simulation paradigm
+     (stochastic events, individual-based, network) loses to any ODE template that is wrong
+     in one structural way, because changing formalism means rewriting the whole model, not
+     editing it.
+   - `transmission_route`, `population_structure` and `strains` (6) change the shape of the
+     whole state space (a second host, per-group copies, per-strain history classes). One
+     such mismatch outweighs a wrong latent period and a wrong intervention together
+     (3 + 2 = 5).
+   - `infection_outcome` (4) changes the flows out of `I` and sometimes adds or removes `R`.
+     `latent_period` and `carrier` (3) add or remove one compartment and reroute one flow.
+   - Weight-2 facets add a few terms or one compartment (births/deaths, a disease-death term,
+     a seasonal factor, a vaccination flow, an `H`/`D` compartment).
+   - Weight-1 facets change one term (`/N` vs no `/N`, an import constant).
+5. **Ties are broken deterministically.** Equal costs go to the plan with fewer modifiers
+   (prefer a card that already has the feature natively, e.g. a published model, over
+   building it), then to the alphabetical template id. The same spec always yields the same
+   selection.
+
+**Worked example** (the measles case below). The spec wants `latent_period=True`,
+`demography=births_deaths` and `interventions=[newborn_vaccination]`. These are real
+`select()` outputs:
+
+| Candidate | Modifiers planned | Remaining mismatches | Cost |
+|---|---|---|---|
+| `basic/seir` | vital | interventions: + newborn_vaccination (2) | **2** ← chosen |
+| `keeling_rohani/program_8_1` | — (K&R cards accept none) | latent_period (3) | 3 |
+| `keeling_rohani/program_3_5` | — | staged_periods (2), interventions (2) | 4 |
+| `basic/seicr` | vital | carrier (3), interventions (2) | 5 |
+| `basic/sir` | vital | latent_period (3), interventions (2) | 5 |
+| `basic/seirs` | vital | infection_outcome (4), interventions (2) | 6 |
+
+Without the modifiers, the raw `basic/seir` card would cost 4 (demography 2 + interventions
+2). `vital` removes the demography mismatch, so it is not charged. K&R 8.1 already has newborn
+vaccination but no `E` class. The weights say adding a vaccination flow (2) to the SEIR is
+cheaper than inserting a latent class (3) into 8.1, so the LLM gets the SEIR and the
+instruction "add newborn vaccination". 8.1 is listed as the first alternative.
+
+**The stratification penalty.** Cards such as K&R 3.1 (high/low risk) or 7.1 (patches) are
+stratified into groups of their own. If the spec names its groups (`ProblemSpec.groups`, e.g.
+`["staff", "inmates"]`), such a card's `population_structure` may *match* (`risk_groups`) but
+its groups are the wrong ones. `select()` therefore adds the `population_structure` weight
+(6) unless the plan stratifies a homogeneous card itself.
+
+**The gaps the LLM sees.** The mismatches of the winning plan become `Selection.gaps`
+(`facet`, `want`, `have`, `cost`), and `pipeline._gaps_text()` turns them into explicit
+instructions in the compose prompt. Cost 0 means no gaps; if the built model also passes the
+verifier, the LLM is not called at all.
+
+**Where the numbers come from, and how to change them.** The weights are set by hand from
+the reasoning above (roughly the number of compartments and flows a fix touches). They are
+not fitted to data. Only their *order* and *sums* matter, not their absolute values. To
+change a weight, edit `FACETS[...]["weight"]` in `cgidm/ontology.py` and run
+`pytest tests/test_catalog.py`. The spec-example and selectability tests pin the expected
+selection for each case, so a change that flips a decision shows up there. When adding a new
+facet, choose its weight by comparing it with the existing ones: "is fixing this harder than
+adding a latent period (3)? than changing the route (6)?".
+
 **Modifiers** are deterministic operators: each has `requires` (facet values the template
 must have), `effects` (facet values it sets; for set facets, values it adds), optional `args`
 taken from the spec (groups, intervention targets), `description` and `references`. They find
@@ -181,9 +275,9 @@ lists the remaining `gaps` and the next-best `alternatives`:
 from cgidm.catalog import select, build
 sel = select({"demography": "births_deaths", "latent_period": True,
               "interventions": ["newborn_vaccination"]})
-# Selection(template='basic/seir', modifiers=['vital'], cost=1,
-#           gaps=[{'facet': 'interventions', 'want': ['newborn_vaccination'], 'have': [], ...}],
-#           alternatives=[keeling_rohani/program_3_5 (3), keeling_rohani/program_8_1 (3), ...])
+# Selection(template='basic/seir', modifiers=['vital'], cost=2,
+#           gaps=[{'facet': 'interventions', 'want': ['newborn_vaccination'], 'have': [], 'cost': 2}],
+#           alternatives=[keeling_rohani/program_8_1 (3), keeling_rohani/program_3_5 (4), basic/seicr+vital (5)])
 build(sel)   # the template with modifiers applied, features/description/references updated
 ```
 
@@ -285,7 +379,8 @@ intervention kind, the groups it targets (`[]` = everyone).
 3. `ontology.differences()` compares the planned features with the spec's facets; the cost
    is the sum of the weights of the facets that still differ (set facets: weight × number of
    values that differ). If the spec names groups and a card is already stratified into fixed
-   groups of its own, that card is charged the `population_structure` weight.
+   groups of its own, that card is charged the `population_structure` weight. See
+   [How the weights work](#template-knowledge-base) for the reasoning and a scored example.
 4. Candidates are ranked by (cost, number of modifiers, id). The best one becomes the
    `Selection`; its remaining differences are the `gaps`, the next three are `alternatives`.
 
