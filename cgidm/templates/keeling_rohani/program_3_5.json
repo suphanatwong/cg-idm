@@ -1,0 +1,102 @@
+{
+  "name": "KR_3_5",
+  "program": "3.5",
+  "title": "SEIR model with multiple E and I classes",
+  "chapter": "3. Host heterogeneities",
+  "kind": "ode",
+  "description": "Latent and infectious periods split into n sequential stages (m exposed, n - m infectious), giving gamma-distributed durations. Instantiated with the code's n = 13, m = 8.",
+  "tags": [
+    "SEIR",
+    "latent_period",
+    "vital_dynamics",
+    "staged_periods"
+  ],
+  "features": {
+    "formalism": "ode",
+    "latent_period": true,
+    "staged_periods": true,
+    "demography": "births_deaths"
+  },
+  "roles": {
+    "S": "susceptible",
+    "E_1": "exposed",
+    "E_2": "exposed",
+    "E_3": "exposed",
+    "E_4": "exposed",
+    "E_5": "exposed",
+    "E_6": "exposed",
+    "E_7": "exposed",
+    "E_8": "exposed",
+    "I_1": "infectious",
+    "I_2": "infectious",
+    "I_3": "infectious",
+    "I_4": "infectious",
+    "I_5": "infectious",
+    "R": "recovered"
+  },
+  "accepts_modifiers": [],
+  "constraints": [
+    "m < n"
+  ],
+  "references": [
+    {
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 3.5: SEIR model with multiple E and I classes.",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter3/program_3_5/"
+    },
+    {
+      "citation": "Program 3.5 Python code (book website).",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter3/program_3_5/Program_3_5.py"
+    }
+  ],
+  "compartments": [
+    "S",
+    "E_1",
+    "E_2",
+    "E_3",
+    "E_4",
+    "E_5",
+    "E_6",
+    "E_7",
+    "E_8",
+    "I_1",
+    "I_2",
+    "I_3",
+    "I_4",
+    "I_5",
+    "R"
+  ],
+  "parameters": {
+    "beta": "transmission rate",
+    "gamma": "recovery rate (each stage is left at n*gamma)",
+    "n": "total number of stages (13)",
+    "mu": "per-capita death rate (= birth rate)"
+  },
+  "ode": {
+    "dS": "mu - beta*S*(I_1 + I_2 + I_3 + I_4 + I_5) - mu*S",
+    "dE_1": "beta*S*(I_1 + I_2 + I_3 + I_4 + I_5) - n*gamma*E_1 - mu*E_1",
+    "dE_2": "n*gamma*E_1 - n*gamma*E_2 - mu*E_2",
+    "dE_3": "n*gamma*E_2 - n*gamma*E_3 - mu*E_3",
+    "dE_4": "n*gamma*E_3 - n*gamma*E_4 - mu*E_4",
+    "dE_5": "n*gamma*E_4 - n*gamma*E_5 - mu*E_5",
+    "dE_6": "n*gamma*E_5 - n*gamma*E_6 - mu*E_6",
+    "dE_7": "n*gamma*E_6 - n*gamma*E_7 - mu*E_7",
+    "dE_8": "n*gamma*E_7 - n*gamma*E_8 - mu*E_8",
+    "dI_1": "n*gamma*E_8 - n*gamma*I_1 - mu*I_1",
+    "dI_2": "n*gamma*I_1 - n*gamma*I_2 - mu*I_2",
+    "dI_3": "n*gamma*I_2 - n*gamma*I_3 - mu*I_3",
+    "dI_4": "n*gamma*I_3 - n*gamma*I_4 - mu*I_4",
+    "dI_5": "n*gamma*I_4 - n*gamma*I_5 - mu*I_5",
+    "dR": "n*gamma*I_5 - mu*R"
+  },
+  "defaults": {
+    "n": 13,
+    "m": 8,
+    "gamma": 0.07692307692307693,
+    "beta": 3.4,
+    "mu": 4.9813200498132005e-05
+  },
+  "notes": [
+    "R is implicit in the code; written out here."
+  ],
+  "verify_skip": []
+}

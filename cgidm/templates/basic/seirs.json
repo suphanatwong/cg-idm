@@ -1,0 +1,52 @@
+{
+  "name": "SEIRS",
+  "description": "SEIR with waning immunity (R returns to S at rate omega).",
+  "features": {
+    "infection_outcome": "SIRS",
+    "latent_period": true
+  },
+  "roles": {
+    "S": "susceptible",
+    "E": "exposed",
+    "I": "infectious",
+    "R": "recovered"
+  },
+  "accepts_modifiers": [
+    "density",
+    "stratify",
+    "vaccination",
+    "prophylaxis",
+    "treatment",
+    "quarantine",
+    "hospitalization",
+    "death",
+    "imports",
+    "vital",
+    "mortality"
+  ],
+  "references": [
+    {
+      "citation": "Hethcote, H. W. (2000). The Mathematics of Infectious Diseases. SIAM Review, 42(4), 599-653.",
+      "link": "https://doi.org/10.1137/S0036144500371907"
+    }
+  ],
+  "compartments": [
+    "S",
+    "E",
+    "I",
+    "R"
+  ],
+  "parameters": {
+    "c": "contact rate",
+    "rho": "transmission probability per contact",
+    "sigma": "rate of progression from exposed to infectious",
+    "nu": "recovery rate",
+    "omega": "waning immunity rate"
+  },
+  "ode": {
+    "dS": "-c*rho*S*I/N + omega*R",
+    "dE": "c*rho*S*I/N - sigma*E",
+    "dI": "sigma*E - nu*I",
+    "dR": "nu*I - omega*R"
+  }
+}

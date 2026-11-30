@@ -1,0 +1,51 @@
+{
+  "name": "SIRS",
+  "description": "Recovery gives temporary immunity that wanes at rate omega, returning R to S. Suits infections with waning immunity (e.g. influenza, pertussis, RSV).",
+  "features": {
+    "infection_outcome": "SIRS"
+  },
+  "roles": {
+    "S": "susceptible",
+    "I": "infectious",
+    "R": "recovered"
+  },
+  "accepts_modifiers": [
+    "density",
+    "stratify",
+    "vaccination",
+    "prophylaxis",
+    "treatment",
+    "quarantine",
+    "hospitalization",
+    "death",
+    "imports",
+    "vital",
+    "mortality"
+  ],
+  "references": [
+    {
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Chapter 2.",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter2/"
+    },
+    {
+      "citation": "Hethcote, H. W. (2000). The Mathematics of Infectious Diseases. SIAM Review, 42(4), 599-653.",
+      "link": "https://doi.org/10.1137/S0036144500371907"
+    }
+  ],
+  "compartments": [
+    "S",
+    "I",
+    "R"
+  ],
+  "parameters": {
+    "c": "contact rate",
+    "rho": "transmission probability per contact",
+    "nu": "recovery rate",
+    "omega": "waning immunity rate"
+  },
+  "ode": {
+    "dS": "-c*rho*S*I/N + omega*R",
+    "dI": "c*rho*S*I/N - nu*I",
+    "dR": "nu*I - omega*R"
+  }
+}

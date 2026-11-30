@@ -1,0 +1,91 @@
+{
+  "name": "KR_4_2",
+  "program": "4.2",
+  "title": "Partial immunity model that cycles",
+  "chapter": "4. Multi-pathogen / multi-host models",
+  "kind": "ode",
+  "description": "Four strains on a circle. Infection with a strain gives partial immunity (reduced transmission a) to its two neighbours. Status-based: S_i is fully susceptible to strain i, P_i partially susceptible, and lam_i the force of infection of strain i.",
+  "tags": [
+    "multi_strain",
+    "partial_immunity",
+    "vital_dynamics"
+  ],
+  "features": {
+    "formalism": "ode",
+    "demography": "births_deaths",
+    "strains": "multi"
+  },
+  "roles": {
+    "S_1": "susceptible",
+    "S_2": "susceptible",
+    "S_3": "susceptible",
+    "S_4": "susceptible",
+    "P_1": "partially_susceptible",
+    "P_2": "partially_susceptible",
+    "P_3": "partially_susceptible",
+    "P_4": "partially_susceptible",
+    "lam_1": "force_of_infection",
+    "lam_2": "force_of_infection",
+    "lam_3": "force_of_infection",
+    "lam_4": "force_of_infection"
+  },
+  "accepts_modifiers": [],
+  "constraints": [],
+  "references": [
+    {
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 4.2: Partial immunity model that cycles.",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter4/program_4_2/"
+    },
+    {
+      "citation": "Program 4.2 Python code (book website).",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter4/program_4_2/Program_4_2.py"
+    }
+  ],
+  "compartments": [
+    "S_1",
+    "S_2",
+    "S_3",
+    "S_4",
+    "P_1",
+    "P_2",
+    "P_3",
+    "P_4",
+    "lam_1",
+    "lam_2",
+    "lam_3",
+    "lam_4"
+  ],
+  "parameters": {
+    "beta": "transmission rate (all strains)",
+    "gamma": "recovery rate (all strains)",
+    "mu": "per-capita death rate",
+    "a": "modified transmission under partial immunity (a < 1)"
+  },
+  "ode": {
+    "dS_1": "mu - S_1*(lam_1 + lam_4 + lam_2) - mu*S_1",
+    "dP_1": "S_1*(lam_4 + lam_2) - P_1*lam_1 - mu*P_1",
+    "dlam_1": "beta*(S_1 + a*P_1)*lam_1 - gamma*lam_1 - mu*lam_1",
+    "dS_2": "mu - S_2*(lam_2 + lam_1 + lam_3) - mu*S_2",
+    "dP_2": "S_2*(lam_1 + lam_3) - P_2*lam_2 - mu*P_2",
+    "dlam_2": "beta*(S_2 + a*P_2)*lam_2 - gamma*lam_2 - mu*lam_2",
+    "dS_3": "mu - S_3*(lam_3 + lam_2 + lam_4) - mu*S_3",
+    "dP_3": "S_3*(lam_2 + lam_4) - P_3*lam_3 - mu*P_3",
+    "dlam_3": "beta*(S_3 + a*P_3)*lam_3 - gamma*lam_3 - mu*lam_3",
+    "dS_4": "mu - S_4*(lam_4 + lam_3 + lam_1) - mu*S_4",
+    "dP_4": "S_4*(lam_3 + lam_1) - P_4*lam_4 - mu*P_4",
+    "dlam_4": "beta*(S_4 + a*P_4)*lam_4 - gamma*lam_4 - mu*lam_4"
+  },
+  "defaults": {
+    "N": 4,
+    "beta": 40,
+    "gamma": 9.98,
+    "mu": 0.02,
+    "a": 0.4
+  },
+  "notes": [
+    "lam_i (force of infection) is a state variable, not a population class, and S_i/P_i overlap across strains, so flows are not conserved."
+  ],
+  "verify_skip": [
+    "conservation"
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "name": "SEI",
+  "description": "SI with a latent (exposed, not yet infectious) stage E; infection is lifelong.",
+  "features": {
+    "infection_outcome": "SI",
+    "latent_period": true
+  },
+  "roles": {
+    "S": "susceptible",
+    "E": "exposed",
+    "I": "infectious"
+  },
+  "accepts_modifiers": [
+    "density",
+    "stratify",
+    "vaccination",
+    "prophylaxis",
+    "treatment",
+    "quarantine",
+    "hospitalization",
+    "death",
+    "imports",
+    "vital",
+    "mortality"
+  ],
+  "references": [
+    {
+      "citation": "Hethcote, H. W. (2000). The Mathematics of Infectious Diseases. SIAM Review, 42(4), 599-653.",
+      "link": "https://doi.org/10.1137/S0036144500371907"
+    },
+    {
+      "citation": "Anderson, R. M. & May, R. M. (1991). Infectious Diseases of Humans: Dynamics and Control. Oxford University Press.",
+      "link": "https://global.oup.com/academic/product/infectious-diseases-of-humans-9780198540403"
+    }
+  ],
+  "compartments": [
+    "S",
+    "E",
+    "I"
+  ],
+  "parameters": {
+    "c": "contact rate",
+    "rho": "transmission probability per contact",
+    "sigma": "rate of progression from exposed to infectious"
+  },
+  "ode": {
+    "dS": "-c*rho*S*I/N",
+    "dE": "c*rho*S*I/N - sigma*E",
+    "dI": "sigma*E"
+  }
+}

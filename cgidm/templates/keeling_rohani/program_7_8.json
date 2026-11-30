@@ -1,0 +1,60 @@
+{
+  "name": "KR_7_8",
+  "program": "7.8",
+  "title": "Pairwise SIS approximation",
+  "chapter": "7. Spatial models",
+  "kind": "ode",
+  "description": "Pair-approximation ODE for SIS on a random network with n contacts each: tracks susceptibles [X] and susceptible-infected pairs [XY]; [Y] = N - [X].",
+  "tags": [
+    "SIS",
+    "network",
+    "pair_approximation"
+  ],
+  "features": {
+    "formalism": "ode",
+    "infection_outcome": "SIS",
+    "population_structure": "network"
+  },
+  "roles": {
+    "X": "susceptible",
+    "XY": "pair"
+  },
+  "accepts_modifiers": [],
+  "constraints": [],
+  "references": [
+    {
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 7.8: Pairwise SIS approximation.",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter7/program_7_8/"
+    },
+    {
+      "citation": "Program 7.8 Python code (book website).",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter7/program_7_8/Program_7_8.py"
+    }
+  ],
+  "compartments": [
+    "X",
+    "XY"
+  ],
+  "parameters": {
+    "tau": "transmission rate across a contact",
+    "gamma": "recovery rate",
+    "n": "connections per individual"
+  },
+  "ode": {
+    "dX": "gamma*(N - X) - tau*XY",
+    "dXY": "tau*(n - 1)*(n*X - XY)*XY/(n*X) + gamma*(n*N - n*X - XY) - tau*XY - tau*(n - 1)*XY**2/(n*X) - gamma*XY"
+  },
+  "defaults": {
+    "n": 4,
+    "tau": 0.1,
+    "gamma": 0.05,
+    "N": 10000,
+    "Y(0)": 1
+  },
+  "notes": [
+    "XY counts pairs, not individuals, so flows are not conserved."
+  ],
+  "verify_skip": [
+    "conservation"
+  ]
+}

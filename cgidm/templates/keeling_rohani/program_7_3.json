@@ -1,0 +1,140 @@
+{
+  "name": "KR_7_3",
+  "program": "7.3",
+  "title": "Coupled lattice model with commuter-like coupling",
+  "chapter": "7. Spatial models",
+  "kind": "ode",
+  "description": "n x n lattice of SIR subpopulations; each interacts with its 4 nearest neighbours at rate rho. N_ij = X_ij + Y_ij + Z_ij. Instantiated as a 3 x 3 lattice (code default 25 x 25).",
+  "tags": [
+    "SIR",
+    "metapopulation",
+    "lattice",
+    "vital_dynamics"
+  ],
+  "features": {
+    "formalism": "ode",
+    "demography": "births_deaths",
+    "population_structure": "lattice"
+  },
+  "roles": {
+    "X_11": "susceptible",
+    "X_12": "susceptible",
+    "X_13": "susceptible",
+    "X_21": "susceptible",
+    "X_22": "susceptible",
+    "X_23": "susceptible",
+    "X_31": "susceptible",
+    "X_32": "susceptible",
+    "X_33": "susceptible",
+    "Y_11": "infectious",
+    "Y_12": "infectious",
+    "Y_13": "infectious",
+    "Y_21": "infectious",
+    "Y_22": "infectious",
+    "Y_23": "infectious",
+    "Y_31": "infectious",
+    "Y_32": "infectious",
+    "Y_33": "infectious",
+    "Z_11": "recovered",
+    "Z_12": "recovered",
+    "Z_13": "recovered",
+    "Z_21": "recovered",
+    "Z_22": "recovered",
+    "Z_23": "recovered",
+    "Z_31": "recovered",
+    "Z_32": "recovered",
+    "Z_33": "recovered"
+  },
+  "accepts_modifiers": [],
+  "constraints": [
+    "sum_j rho_ji <= 1, so rho <= 1/(number of neighbours)"
+  ],
+  "references": [
+    {
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 7.3: Coupled lattice model with commuter-like coupling.",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter7/program_7_3/"
+    },
+    {
+      "citation": "Program 7.3 Python code (book website).",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter7/program_7_3/Program_7_3.py"
+    }
+  ],
+  "compartments": [
+    "X_11",
+    "X_12",
+    "X_13",
+    "X_21",
+    "X_22",
+    "X_23",
+    "X_31",
+    "X_32",
+    "X_33",
+    "Y_11",
+    "Y_12",
+    "Y_13",
+    "Y_21",
+    "Y_22",
+    "Y_23",
+    "Y_31",
+    "Y_32",
+    "Y_33",
+    "Z_11",
+    "Z_12",
+    "Z_13",
+    "Z_21",
+    "Z_22",
+    "Z_23",
+    "Z_31",
+    "Z_32",
+    "Z_33"
+  ],
+  "parameters": {
+    "beta": "within-subpopulation transmission rate",
+    "gamma": "recovery rate",
+    "mu": "per-capita death rate",
+    "f": "birth rate into each subpopulation (K&R nu)",
+    "rho": "coupling to each neighbouring subpopulation"
+  },
+  "ode": {
+    "dX_11": "f - (beta*(1 - 4*rho)*X_11*Y_11/N_11 + beta*rho*X_11*Y_21/N_11 + beta*rho*X_11*Y_12/N_11) - mu*X_11",
+    "dY_11": "beta*(1 - 4*rho)*X_11*Y_11/N_11 + beta*rho*X_11*Y_21/N_11 + beta*rho*X_11*Y_12/N_11 - (gamma + mu)*Y_11",
+    "dZ_11": "gamma*Y_11 - mu*Z_11",
+    "dX_12": "f - (beta*(1 - 4*rho)*X_12*Y_12/N_12 + beta*rho*X_12*Y_22/N_12 + beta*rho*X_12*Y_11/N_12 + beta*rho*X_12*Y_13/N_12) - mu*X_12",
+    "dY_12": "beta*(1 - 4*rho)*X_12*Y_12/N_12 + beta*rho*X_12*Y_22/N_12 + beta*rho*X_12*Y_11/N_12 + beta*rho*X_12*Y_13/N_12 - (gamma + mu)*Y_12",
+    "dZ_12": "gamma*Y_12 - mu*Z_12",
+    "dX_13": "f - (beta*(1 - 4*rho)*X_13*Y_13/N_13 + beta*rho*X_13*Y_23/N_13 + beta*rho*X_13*Y_12/N_13) - mu*X_13",
+    "dY_13": "beta*(1 - 4*rho)*X_13*Y_13/N_13 + beta*rho*X_13*Y_23/N_13 + beta*rho*X_13*Y_12/N_13 - (gamma + mu)*Y_13",
+    "dZ_13": "gamma*Y_13 - mu*Z_13",
+    "dX_21": "f - (beta*(1 - 4*rho)*X_21*Y_21/N_21 + beta*rho*X_21*Y_11/N_21 + beta*rho*X_21*Y_31/N_21 + beta*rho*X_21*Y_22/N_21) - mu*X_21",
+    "dY_21": "beta*(1 - 4*rho)*X_21*Y_21/N_21 + beta*rho*X_21*Y_11/N_21 + beta*rho*X_21*Y_31/N_21 + beta*rho*X_21*Y_22/N_21 - (gamma + mu)*Y_21",
+    "dZ_21": "gamma*Y_21 - mu*Z_21",
+    "dX_22": "f - (beta*(1 - 4*rho)*X_22*Y_22/N_22 + beta*rho*X_22*Y_12/N_22 + beta*rho*X_22*Y_32/N_22 + beta*rho*X_22*Y_21/N_22 + beta*rho*X_22*Y_23/N_22) - mu*X_22",
+    "dY_22": "beta*(1 - 4*rho)*X_22*Y_22/N_22 + beta*rho*X_22*Y_12/N_22 + beta*rho*X_22*Y_32/N_22 + beta*rho*X_22*Y_21/N_22 + beta*rho*X_22*Y_23/N_22 - (gamma + mu)*Y_22",
+    "dZ_22": "gamma*Y_22 - mu*Z_22",
+    "dX_23": "f - (beta*(1 - 4*rho)*X_23*Y_23/N_23 + beta*rho*X_23*Y_13/N_23 + beta*rho*X_23*Y_33/N_23 + beta*rho*X_23*Y_22/N_23) - mu*X_23",
+    "dY_23": "beta*(1 - 4*rho)*X_23*Y_23/N_23 + beta*rho*X_23*Y_13/N_23 + beta*rho*X_23*Y_33/N_23 + beta*rho*X_23*Y_22/N_23 - (gamma + mu)*Y_23",
+    "dZ_23": "gamma*Y_23 - mu*Z_23",
+    "dX_31": "f - (beta*(1 - 4*rho)*X_31*Y_31/N_31 + beta*rho*X_31*Y_21/N_31 + beta*rho*X_31*Y_32/N_31) - mu*X_31",
+    "dY_31": "beta*(1 - 4*rho)*X_31*Y_31/N_31 + beta*rho*X_31*Y_21/N_31 + beta*rho*X_31*Y_32/N_31 - (gamma + mu)*Y_31",
+    "dZ_31": "gamma*Y_31 - mu*Z_31",
+    "dX_32": "f - (beta*(1 - 4*rho)*X_32*Y_32/N_32 + beta*rho*X_32*Y_22/N_32 + beta*rho*X_32*Y_31/N_32 + beta*rho*X_32*Y_33/N_32) - mu*X_32",
+    "dY_32": "beta*(1 - 4*rho)*X_32*Y_32/N_32 + beta*rho*X_32*Y_22/N_32 + beta*rho*X_32*Y_31/N_32 + beta*rho*X_32*Y_33/N_32 - (gamma + mu)*Y_32",
+    "dZ_32": "gamma*Y_32 - mu*Z_32",
+    "dX_33": "f - (beta*(1 - 4*rho)*X_33*Y_33/N_33 + beta*rho*X_33*Y_23/N_33 + beta*rho*X_33*Y_32/N_33) - mu*X_33",
+    "dY_33": "beta*(1 - 4*rho)*X_33*Y_33/N_33 + beta*rho*X_33*Y_23/N_33 + beta*rho*X_33*Y_32/N_33 - (gamma + mu)*Y_33",
+    "dZ_33": "gamma*Y_33 - mu*Z_33"
+  },
+  "defaults": {
+    "n": 25,
+    "beta": 1.0,
+    "gamma": 0.1,
+    "mu": 0.0001,
+    "f": 0.0001,
+    "rho": 0.1
+  },
+  "notes": [
+    "As in the code, the within-cell term uses (1 - 4*rho) even on the edges.",
+    "Recovered Z_ij is implicit in the code; written out here."
+  ],
+  "verify_skip": []
+}

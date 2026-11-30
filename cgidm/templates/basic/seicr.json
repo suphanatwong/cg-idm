@@ -1,0 +1,58 @@
+{
+  "name": "SEICR",
+  "description": "SICR with a latent stage E before acute infection.",
+  "features": {
+    "infection_outcome": "SIR",
+    "latent_period": true,
+    "carrier": true
+  },
+  "roles": {
+    "S": "susceptible",
+    "E": "exposed",
+    "I": "infectious",
+    "C": "carrier",
+    "R": "recovered"
+  },
+  "accepts_modifiers": [
+    "density",
+    "stratify",
+    "vaccination",
+    "prophylaxis",
+    "treatment",
+    "quarantine",
+    "hospitalization",
+    "death",
+    "imports",
+    "vital",
+    "mortality"
+  ],
+  "references": [
+    {
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 2.7.",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter2/program_2_7/"
+    }
+  ],
+  "compartments": [
+    "S",
+    "E",
+    "I",
+    "C",
+    "R"
+  ],
+  "parameters": {
+    "c": "contact rate",
+    "rho": "transmission probability per contact",
+    "epsilon": "relative infectiousness of carriers compared with I",
+    "sigma": "rate of progression from exposed to infectious",
+    "nu": "recovery rate from acute infection",
+    "q": "proportion of recovering acute infections that become chronic carriers",
+    "nu_c": "carrier recovery rate"
+  },
+  "ode": {
+    "dS": "-c*rho*S*(I + epsilon*C)/N",
+    "dE": "c*rho*S*(I + epsilon*C)/N - sigma*E",
+    "dI": "sigma*E - nu*I",
+    "dC": "q*nu*I - nu_c*C",
+    "dR": "(1 - q)*nu*I + nu_c*C"
+  }
+}

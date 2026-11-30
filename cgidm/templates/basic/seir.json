@@ -1,0 +1,55 @@
+{
+  "name": "SEIR",
+  "description": "SIR with a latent stage E; recovery gives lifelong immunity. Suits infections with a marked incubation period (e.g. measles, chickenpox).",
+  "features": {
+    "infection_outcome": "SIR",
+    "latent_period": true
+  },
+  "roles": {
+    "S": "susceptible",
+    "E": "exposed",
+    "I": "infectious",
+    "R": "recovered"
+  },
+  "accepts_modifiers": [
+    "density",
+    "stratify",
+    "vaccination",
+    "prophylaxis",
+    "treatment",
+    "quarantine",
+    "hospitalization",
+    "death",
+    "imports",
+    "vital",
+    "mortality"
+  ],
+  "references": [
+    {
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 2.6.",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter2/program_2_6/"
+    },
+    {
+      "citation": "Hethcote, H. W. (2000). The Mathematics of Infectious Diseases. SIAM Review, 42(4), 599-653.",
+      "link": "https://doi.org/10.1137/S0036144500371907"
+    }
+  ],
+  "compartments": [
+    "S",
+    "E",
+    "I",
+    "R"
+  ],
+  "parameters": {
+    "c": "contact rate",
+    "rho": "transmission probability per contact",
+    "sigma": "rate of progression from exposed to infectious",
+    "nu": "recovery rate"
+  },
+  "ode": {
+    "dS": "-c*rho*S*I/N",
+    "dE": "c*rho*S*I/N - sigma*E",
+    "dI": "sigma*E - nu*I",
+    "dR": "nu*I"
+  }
+}

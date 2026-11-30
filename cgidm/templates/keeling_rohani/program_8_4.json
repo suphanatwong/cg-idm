@@ -1,0 +1,93 @@
+{
+  "name": "KR_8_4",
+  "program": "8.4",
+  "title": "SIR model with 2 risk classes and targeted vaccination",
+  "chapter": "8. Controlling infectious diseases",
+  "kind": "ode",
+  "description": "Two risk groups (H, L) with a 2x2 transmission matrix; a proportion p_i of each group's newborns is vaccinated from tV. Total death rate mu = mu_H + mu_L.",
+  "tags": [
+    "SIR",
+    "risk_groups",
+    "vital_dynamics",
+    "vaccination",
+    "targeted_vaccination"
+  ],
+  "features": {
+    "formalism": "ode",
+    "demography": "births_deaths",
+    "population_structure": "risk_groups",
+    "interventions": [
+      "targeted_vaccination"
+    ]
+  },
+  "roles": {
+    "S_H": "susceptible",
+    "I_H": "infectious",
+    "R_H": "recovered",
+    "S_L": "susceptible",
+    "I_L": "infectious",
+    "R_L": "recovered"
+  },
+  "accepts_modifiers": [],
+  "constraints": [
+    "0 <= p_H, p_L <= 1"
+  ],
+  "references": [
+    {
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 8.4: SIR model with 2 risk classes and targeted vaccination.",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter8/program_8_4/"
+    },
+    {
+      "citation": "Program 8.4 Python code (book website).",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter8/program_8_4/Program_8_4.py"
+    }
+  ],
+  "compartments": [
+    "S_H",
+    "I_H",
+    "R_H",
+    "S_L",
+    "I_L",
+    "R_L"
+  ],
+  "parameters": {
+    "beta_HH": "transmission rate, high to high",
+    "beta_HL": "to high from low",
+    "beta_LH": "to low from high",
+    "beta_LL": "transmission rate, low to low",
+    "gamma_H": "recovery rate, high-risk",
+    "gamma_L": "recovery rate, low-risk",
+    "mu_H": "birth rate into the high-risk group",
+    "mu_L": "birth rate into the low-risk group",
+    "mu": "per-capita death rate (= mu_H + mu_L)",
+    "p_H": "proportion of high-risk newborns vaccinated (0 before tV)",
+    "p_L": "proportion of low-risk newborns vaccinated (0 before tV)"
+  },
+  "ode": {
+    "dS_H": "mu_H*(1 - p_H) - (beta_HH*I_H + beta_HL*I_L)*S_H - mu*S_H",
+    "dI_H": "(beta_HH*I_H + beta_HL*I_L)*S_H - gamma_H*I_H - mu*I_H",
+    "dR_H": "mu_H*p_H + gamma_H*I_H - mu*R_H",
+    "dS_L": "mu_L*(1 - p_L) - (beta_LH*I_H + beta_LL*I_L)*S_L - mu*S_L",
+    "dI_L": "(beta_LH*I_H + beta_LL*I_L)*S_L - gamma_L*I_L - mu*I_L",
+    "dR_L": "mu_L*p_L + gamma_L*I_L - mu*R_L"
+  },
+  "defaults": {
+    "beta_HH": 1,
+    "beta_HL": 0.01,
+    "beta_LH": 0.01,
+    "beta_LL": 0.1,
+    "gamma": [
+      0.1,
+      0.1
+    ],
+    "mu_H": 1e-05,
+    "mu_L": 4e-05,
+    "p_H": 0.4,
+    "p_L": 0.1,
+    "tV": 18250
+  },
+  "notes": [
+    "Recovered classes are implicit in the code; written out here."
+  ],
+  "verify_skip": []
+}

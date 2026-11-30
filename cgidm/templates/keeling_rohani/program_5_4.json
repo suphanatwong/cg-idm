@@ -1,0 +1,83 @@
+{
+  "name": "KR_5_4",
+  "program": "5.4",
+  "title": "Rabbit Hemorrhagic Disease model",
+  "chapter": "5. Temporally forced models",
+  "kind": "ode",
+  "description": "Rabbit population in numbers with seasonal births and transmission, density-dependent deaths (carrying capacity K), infection-induced mortality and density-dependent transmission. N = X + Y + Z.",
+  "tags": [
+    "SIR",
+    "vital_dynamics",
+    "disease_mortality",
+    "density_dependent",
+    "seasonal_forcing",
+    "seasonal_births",
+    "carrying_capacity"
+  ],
+  "features": {
+    "formalism": "ode",
+    "disease_mortality": true,
+    "transmission_scaling": "density",
+    "forcing": [
+      "seasonal",
+      "seasonal_births"
+    ],
+    "demography": "births_deaths"
+  },
+  "roles": {
+    "X": "susceptible",
+    "Y": "infectious",
+    "Z": "recovered"
+  },
+  "accepts_modifiers": [],
+  "constraints": [
+    "b_1, beta_1 <= 1"
+  ],
+  "references": [
+    {
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 5.4: Rabbit Hemorrhagic Disease model.",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter5/program_5_4/"
+    },
+    {
+      "citation": "Program 5.4 Python code (book website).",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter5/program_5_4/Program_5_4.py"
+    }
+  ],
+  "compartments": [
+    "X",
+    "Y",
+    "Z"
+  ],
+  "parameters": {
+    "beta_0": "mean transmission rate",
+    "beta_1": "amplitude of seasonal transmission",
+    "b_0": "mean per-capita birth rate (K&R alpha_0)",
+    "b_1": "amplitude of birth forcing (K&R alpha_1)",
+    "omega": "forcing frequency (2*pi/365)",
+    "gamma": "recovery rate",
+    "mu": "per-capita death rate",
+    "alpha": "infection-induced mortality rate (K&R m)",
+    "mu_K": "density-dependent death coefficient, 1/K (K = carrying capacity)"
+  },
+  "ode": {
+    "dX": "b_0*(1 + b_1*sin(omega*t))*N - beta_0*(1 + beta_1*sin(omega*t))*X*Y - (mu + mu_K*N)*X",
+    "dY": "beta_0*(1 + beta_1*sin(omega*t))*X*Y - (mu + alpha + gamma + mu_K*N)*Y",
+    "dZ": "gamma*Y - (mu + mu_K*N)*Z"
+  },
+  "defaults": {
+    "beta_0": 0.936,
+    "beta_1": 0.1,
+    "gamma": 0.025,
+    "b_0": 0.02,
+    "b_1": 0.1,
+    "mu": 0.01,
+    "alpha": 0.475,
+    "mu_K": 0.0001,
+    "omega": "2*pi/365"
+  },
+  "notes": [
+    "The code tracks (X, Y, N); Z = N - X - Y is used instead, with dZ = dN - dX - dY.",
+    "Renamed alpha_i -> b_i, m -> alpha, 1/K -> mu_K."
+  ],
+  "verify_skip": []
+}

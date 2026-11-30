@@ -1,0 +1,54 @@
+{
+  "name": "KR_7_4",
+  "program": "7.4",
+  "title": "Forest fire model",
+  "chapter": "7. Spatial models",
+  "kind": "cellular_automaton",
+  "description": "SIRS-type infection on an N x N lattice where each site is empty (recovered), a tree (susceptible) or burning (infectious). Fire spreads to neighbouring trees; lightning imports infection.",
+  "tags": [
+    "SIRS",
+    "lattice",
+    "stochastic",
+    "spatial"
+  ],
+  "features": {
+    "formalism": "cellular_automaton",
+    "infection_outcome": "SIRS",
+    "population_structure": "lattice"
+  },
+  "roles": {
+    "empty": "recovered",
+    "tree": "susceptible",
+    "burning": "infectious"
+  },
+  "accepts_modifiers": [],
+  "constraints": [],
+  "references": [
+    {
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 7.4: Forest fire model.",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter7/program_7_4/"
+    },
+    {
+      "citation": "Program 7.4 Python code (book website).",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter7/program_7_4/Program_7_4.py"
+    }
+  ],
+  "compartments": [
+    "empty",
+    "tree",
+    "burning"
+  ],
+  "parameters": {
+    "tau": "transmission rate between neighbouring sites",
+    "gamma": "burning-out rate",
+    "nu": "tree regrowth rate (birth or waning immunity)",
+    "epsilon": "lightning (import) rate into tree sites",
+    "N": "lattice side length"
+  },
+  "ode": null,
+  "defaults": {},
+  "notes": [
+    "Not an ODE system; no `ode`."
+  ],
+  "verify_skip": []
+}

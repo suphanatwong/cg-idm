@@ -1,0 +1,62 @@
+{
+  "name": "KR_7_6",
+  "program": "7.6",
+  "title": "Individual-based foot-and-mouth disease model",
+  "chapter": "7. Spatial models",
+  "kind": "individual_based",
+  "description": "Farm-level spatial model of UK foot-and-mouth: farms are exposed (5 days), infectious (6 days), reported on day 10 and culled on day 12, with ring culling on day 13.",
+  "tags": [
+    "SEIR",
+    "spatial",
+    "stochastic",
+    "individual_based",
+    "culling"
+  ],
+  "features": {
+    "formalism": "individual_based",
+    "latent_period": true,
+    "population_structure": "spatial",
+    "interventions": [
+      "culling"
+    ]
+  },
+  "roles": {
+    "susceptible": "susceptible",
+    "exposed": "exposed",
+    "infectious": "infectious",
+    "reported": "infectious",
+    "culled": "removed"
+  },
+  "accepts_modifiers": [],
+  "constraints": [],
+  "references": [
+    {
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 7.6: Individual-based foot-and-mouth disease model.",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter7/program_7_6/"
+    },
+    {
+      "citation": "Program 7.6 MATLAB code (book website).",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter7/program_7_6/Program_7_6.m"
+    }
+  ],
+  "compartments": [
+    "susceptible",
+    "exposed",
+    "infectious",
+    "reported",
+    "culled"
+  ],
+  "parameters": {
+    "s_l": "susceptibility of species l (sheep 1, cows 10.5)",
+    "t_l": "transmissibility of species l (sheep 5.1e-7, cows 7.7e-7)",
+    "Ring": "ring-cull radius (km)",
+    "N": "number of farms",
+    "Size": "landscape side (km)"
+  },
+  "ode": null,
+  "defaults": {},
+  "notes": [
+    "Not an ODE system; no `ode`."
+  ],
+  "verify_skip": []
+}

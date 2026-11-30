@@ -1,0 +1,52 @@
+{
+  "name": "KR_7_7",
+  "program": "7.7",
+  "title": "SIS model on a network",
+  "chapter": "7. Spatial models",
+  "kind": "network",
+  "description": "Individual-based SIS on a contact network (random, lattice, small-world or spatial).",
+  "tags": [
+    "SIS",
+    "network",
+    "stochastic",
+    "individual_based"
+  ],
+  "features": {
+    "formalism": "network",
+    "infection_outcome": "SIS",
+    "population_structure": "network"
+  },
+  "roles": {
+    "S": "susceptible",
+    "I": "infectious"
+  },
+  "accepts_modifiers": [],
+  "constraints": [],
+  "references": [
+    {
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 7.7: SIS model on a network.",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter7/program_7_7/"
+    },
+    {
+      "citation": "Program 7.7 MATLAB code (book website).",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter7/program_7_7/Program_7_7.m"
+    }
+  ],
+  "compartments": [
+    "S",
+    "I"
+  ],
+  "parameters": {
+    "tau": "transmission rate across a contact",
+    "gamma": "recovery rate",
+    "n": "average number of contacts",
+    "N": "population size",
+    "Type": "network type: Random | Lattice | SmallWorld | Spatial"
+  },
+  "ode": null,
+  "defaults": {},
+  "notes": [
+    "Not an ODE system; no `ode`."
+  ],
+  "verify_skip": []
+}

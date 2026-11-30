@@ -1,0 +1,95 @@
+{
+  "name": "KR_4_1",
+  "program": "4.1",
+  "title": "SIR model with partial immunity",
+  "chapter": "4. Multi-pathogen / multi-host models",
+  "kind": "ode",
+  "description": "Two strains. N_XY is the proportion with status X for strain 1 and Y for strain 2 (S, I or R). Recovery from one strain changes susceptibility (alpha_i) to, and transmission (a_i) of, the other.",
+  "tags": [
+    "SIR",
+    "multi_strain",
+    "partial_immunity",
+    "vital_dynamics"
+  ],
+  "features": {
+    "formalism": "ode",
+    "demography": "births_deaths",
+    "strains": "multi"
+  },
+  "roles": {
+    "N_SS": "status",
+    "N_IS": "status",
+    "N_RS": "status",
+    "N_RI": "status",
+    "N_SI": "status",
+    "N_SR": "status",
+    "N_IR": "status",
+    "N_RR": "status"
+  },
+  "accepts_modifiers": [],
+  "constraints": [],
+  "references": [
+    {
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 4.1: SIR model with partial immunity.",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter4/program_4_1/"
+    },
+    {
+      "citation": "Program 4.1 Python code (book website).",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter4/program_4_1/Program_4_1.py"
+    }
+  ],
+  "compartments": [
+    "N_SS",
+    "N_IS",
+    "N_RS",
+    "N_RI",
+    "N_SI",
+    "N_SR",
+    "N_IR",
+    "N_RR"
+  ],
+  "parameters": {
+    "beta_1": "transmission rate, strain 1",
+    "beta_2": "transmission rate, strain 2",
+    "gamma_1": "recovery rate, strain 1",
+    "gamma_2": "recovery rate, strain 2",
+    "mu": "per-capita death rate (= birth rate)",
+    "alpha_1": "modified susceptibility to strain 1 after recovery from strain 2",
+    "alpha_2": "modified susceptibility to strain 2 after recovery from strain 1",
+    "a_1": "modified transmission of strain 1 by those recovered from strain 2",
+    "a_2": "modified transmission of strain 2 by those recovered from strain 1"
+  },
+  "ode": {
+    "dN_SS": "mu - N_SS*(beta_1*(N_IS + a_1*N_IR) + beta_2*(N_SI + a_2*N_RI)) - mu*N_SS",
+    "dN_IS": "N_SS*beta_1*(N_IS + a_1*N_IR) - gamma_1*N_IS - mu*N_IS",
+    "dN_RS": "gamma_1*N_IS - alpha_2*N_RS*beta_2*(N_SI + a_2*N_RI) - mu*N_RS",
+    "dN_RI": "alpha_2*N_RS*beta_2*(N_SI + a_2*N_RI) - gamma_2*N_RI - mu*N_RI",
+    "dN_SI": "N_SS*beta_2*(N_SI + a_2*N_RI) - gamma_2*N_SI - mu*N_SI",
+    "dN_SR": "gamma_2*N_SI - alpha_1*N_SR*beta_1*(N_IS + a_1*N_IR) - mu*N_SR",
+    "dN_IR": "alpha_1*N_SR*beta_1*(N_IS + a_1*N_IR) - gamma_1*N_IR - mu*N_IR",
+    "dN_RR": "gamma_1*N_IR + gamma_2*N_RI - mu*N_RR"
+  },
+  "defaults": {
+    "beta": [
+      0.7123287671232876,
+      1.4246575342465753
+    ],
+    "gamma": [
+      0.14285714285714285,
+      0.14285714285714285
+    ],
+    "mu": 3.913894324853229e-05,
+    "alpha": [
+      0.5,
+      0.4
+    ],
+    "a": [
+      0.4,
+      0.5
+    ]
+  },
+  "notes": [
+    "The code's dN_SR uses gamma[0] for the N_SI -> N_SR recovery although N_SI loses gamma[1]; gamma_2 is used here so flows balance (identical with the default gamma_1 = gamma_2)."
+  ],
+  "verify_skip": []
+}

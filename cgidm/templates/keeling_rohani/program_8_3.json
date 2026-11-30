@@ -1,0 +1,71 @@
+{
+  "name": "KR_8_3",
+  "program": "8.3",
+  "title": "SIR model with pulsed vaccination",
+  "chapter": "8. Controlling infectious diseases",
+  "kind": "ode+events",
+  "description": "SIR with births/deaths; from tV, a proportion p of susceptibles is vaccinated every T days.",
+  "tags": [
+    "SIR",
+    "vital_dynamics",
+    "vaccination",
+    "pulse_vaccination"
+  ],
+  "features": {
+    "formalism": "ode+events",
+    "demography": "births_deaths",
+    "interventions": [
+      "pulse_vaccination"
+    ]
+  },
+  "roles": {
+    "S": "susceptible",
+    "I": "infectious",
+    "R": "recovered"
+  },
+  "accepts_modifiers": [],
+  "constraints": [
+    "0 <= p <= 1"
+  ],
+  "references": [
+    {
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 8.3: SIR model with pulsed vaccination.",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter8/program_8_3/"
+    },
+    {
+      "citation": "Program 8.3 Python code (book website).",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter8/program_8_3/Program_8_3.py"
+    }
+  ],
+  "compartments": [
+    "S",
+    "I",
+    "R"
+  ],
+  "parameters": {
+    "beta": "transmission rate",
+    "gamma": "recovery rate",
+    "mu": "per-capita death rate (= birth rate)"
+  },
+  "ode": {
+    "dS": "mu - beta*S*I - mu*S",
+    "dI": "beta*S*I - gamma*I - mu*I",
+    "dR": "gamma*I - mu*R"
+  },
+  "events": [
+    {
+      "when": "every T days from tV",
+      "action": "R += p*S; S -= p*S"
+    }
+  ],
+  "defaults": {
+    "beta": 1.4246575342465753,
+    "gamma": 0.14285714285714285,
+    "mu": 3.913894324853229e-05,
+    "p": 0.1,
+    "T": 730,
+    "tV": 10950
+  },
+  "notes": [],
+  "verify_skip": []
+}

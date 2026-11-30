@@ -1,0 +1,90 @@
+{
+  "name": "KR_2_3",
+  "program": "2.3",
+  "title": "SIR with infection-induced mortality: density-dependent transmission",
+  "chapter": "2. Introduction to simple epidemic models",
+  "kind": "ode",
+  "description": "SIR in numbers (X, Y, Z) with disease mortality given as a probability rho and density-dependent transmission beta*X*Y.",
+  "tags": [
+    "SIR",
+    "vital_dynamics",
+    "disease_mortality",
+    "density_dependent"
+  ],
+  "features": {
+    "formalism": "ode",
+    "disease_mortality": true,
+    "transmission_scaling": "density",
+    "demography": "births_deaths"
+  },
+  "roles": {
+    "X": "susceptible",
+    "Y": "infectious",
+    "Z": "recovered"
+  },
+  "accepts_modifiers": [],
+  "equivalent_to": {
+    "template": "basic/sir",
+    "modifiers": [
+      "density",
+      "vital",
+      "mortality"
+    ],
+    "symbols": {
+      "c": "beta",
+      "rho": "1",
+      "nu": "gamma",
+      "N": "1",
+      "alpha": "rho*(gamma + mu)/(1 - rho)"
+    },
+    "compartments": {
+      "S": "X",
+      "I": "Y",
+      "R": "Z"
+    }
+  },
+  "constraints": [
+    "rho <= 1"
+  ],
+  "references": [
+    {
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 2.3: SIR with infection-induced mortality: density-dependent transmission.",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter2/program_2_3/"
+    },
+    {
+      "citation": "Program 2.3 Python code (book website).",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter2/program_2_3/Program_2_3.py"
+    }
+  ],
+  "compartments": [
+    "X",
+    "Y",
+    "Z"
+  ],
+  "parameters": {
+    "beta": "transmission rate",
+    "gamma": "recovery rate (1/gamma = infectious period)",
+    "mu": "natural per-capita death rate",
+    "f": "population birth rate (K&R nu)",
+    "rho": "probability an infected individual dies of the infection before recovering or dying naturally (0 <= rho < 1)"
+  },
+  "ode": {
+    "dX": "f - beta*X*Y - mu*X",
+    "dY": "beta*X*Y - (gamma + mu)*Y/(1 - rho)",
+    "dZ": "gamma*Y - mu*Z"
+  },
+  "defaults": {
+    "rho": 0.5,
+    "f": 3.913894324853229e-05,
+    "mu": 3.913894324853229e-05,
+    "beta": 1.4246575342465753,
+    "gamma": 0.14285714285714285
+  },
+  "notes": [
+    "Infection-induced deaths are implicit in (gamma + mu)*Y/(1 - rho); the equivalent explicit rate is alpha = rho*(gamma + mu)/(1 - rho).",
+    "Births renamed nu -> f (the code sets nu = mu)."
+  ],
+  "verify_skip": [
+    "conservation"
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "name": "KR_7_1",
+  "program": "7.1",
+  "title": "SIR metapopulation model for animals",
+  "chapter": "7. Spatial models",
+  "kind": "ode",
+  "description": "Patches coupled by random migration of animals; density-dependent transmission within each patch. Instantiated with 3 patches (code default 5).",
+  "tags": [
+    "SIR",
+    "metapopulation",
+    "migration",
+    "vital_dynamics",
+    "density_dependent"
+  ],
+  "features": {
+    "formalism": "ode",
+    "transmission_scaling": "density",
+    "demography": "births_deaths",
+    "population_structure": "metapopulation"
+  },
+  "roles": {
+    "X_1": "susceptible",
+    "X_2": "susceptible",
+    "X_3": "susceptible",
+    "Y_1": "infectious",
+    "Y_2": "infectious",
+    "Y_3": "infectious",
+    "Z_1": "recovered",
+    "Z_2": "recovered",
+    "Z_3": "recovered"
+  },
+  "accepts_modifiers": [],
+  "constraints": [],
+  "references": [
+    {
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 7.1: SIR metapopulation model for animals.",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter7/program_7_1/"
+    },
+    {
+      "citation": "Program 7.1 Python code (book website).",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter7/program_7_1/Program_7_1.py"
+    }
+  ],
+  "compartments": [
+    "X_1",
+    "X_2",
+    "X_3",
+    "Y_1",
+    "Y_2",
+    "Y_3",
+    "Z_1",
+    "Z_2",
+    "Z_3"
+  ],
+  "parameters": {
+    "beta_1": "transmission rate, patch 1",
+    "gamma_1": "recovery rate, patch 1",
+    "f_1": "total birth rate, patch 1 (K&R nu_1)",
+    "mu_1": "per-capita death rate, patch 1",
+    "beta_2": "transmission rate, patch 2",
+    "gamma_2": "recovery rate, patch 2",
+    "f_2": "total birth rate, patch 2 (K&R nu_2)",
+    "mu_2": "per-capita death rate, patch 2",
+    "beta_3": "transmission rate, patch 3",
+    "gamma_3": "recovery rate, patch 3",
+    "f_3": "total birth rate, patch 3 (K&R nu_3)",
+    "mu_3": "per-capita death rate, patch 3",
+    "m_12": "migration rate to patch 1 from patch 2",
+    "m_13": "migration rate to patch 1 from patch 3",
+    "m_21": "migration rate to patch 2 from patch 1",
+    "m_23": "migration rate to patch 2 from patch 3",
+    "m_31": "migration rate to patch 3 from patch 1",
+    "m_32": "migration rate to patch 3 from patch 2"
+  },
+  "ode": {
+    "dX_1": "f_1 - beta_1*X_1*Y_1 - mu_1*X_1 + m_12*X_2 - m_21*X_1 + m_13*X_3 - m_31*X_1",
+    "dY_1": "beta_1*X_1*Y_1 - gamma_1*Y_1 - mu_1*Y_1 + m_12*Y_2 - m_21*Y_1 + m_13*Y_3 - m_31*Y_1",
+    "dZ_1": "gamma_1*Y_1 - mu_1*Z_1 + m_12*Z_2 - m_21*Z_1 + m_13*Z_3 - m_31*Z_1",
+    "dX_2": "f_2 - beta_2*X_2*Y_2 - mu_2*X_2 + m_21*X_1 - m_12*X_2 + m_23*X_3 - m_32*X_2",
+    "dY_2": "beta_2*X_2*Y_2 - gamma_2*Y_2 - mu_2*Y_2 + m_21*Y_1 - m_12*Y_2 + m_23*Y_3 - m_32*Y_2",
+    "dZ_2": "gamma_2*Y_2 - mu_2*Z_2 + m_21*Z_1 - m_12*Z_2 + m_23*Z_3 - m_32*Z_2",
+    "dX_3": "f_3 - beta_3*X_3*Y_3 - mu_3*X_3 + m_31*X_1 - m_13*X_3 + m_32*X_2 - m_23*X_3",
+    "dY_3": "beta_3*X_3*Y_3 - gamma_3*Y_3 - mu_3*Y_3 + m_31*Y_1 - m_13*Y_3 + m_32*Y_2 - m_23*Y_3",
+    "dZ_3": "gamma_3*Y_3 - mu_3*Z_3 + m_31*Z_1 - m_13*Z_3 + m_32*Z_2 - m_23*Z_3"
+  },
+  "defaults": {
+    "n": 5,
+    "beta": 1.0,
+    "gamma": 0.1,
+    "f": 0.0001,
+    "mu": 0.0001,
+    "m": 0.001
+  },
+  "notes": [
+    "Recovered Z_i is implicit in the code; written out here (moving like X, Y).",
+    "Births renamed nu_i -> f_i."
+  ],
+  "verify_skip": []
+}

@@ -1,0 +1,78 @@
+{
+  "name": "KR_4_4",
+  "program": "4.4",
+  "title": "SIR model for mosquito vectors",
+  "chapter": "4. Multi-pathogen / multi-host models",
+  "kind": "ode",
+  "description": "Host-vector model in numbers with density-dependent biting. Humans (H) are infected only by mosquitoes (M) and vice versa; humans recover, mosquitoes do not.",
+  "tags": [
+    "vector",
+    "multi_host",
+    "vital_dynamics",
+    "density_dependent"
+  ],
+  "features": {
+    "formalism": "ode",
+    "transmission_route": "vector",
+    "transmission_scaling": "density",
+    "demography": "births_deaths"
+  },
+  "roles": {
+    "X_H": "susceptible",
+    "Y_H": "infectious",
+    "Z_H": "recovered",
+    "X_M": "susceptible",
+    "Y_M": "infectious"
+  },
+  "accepts_modifiers": [],
+  "constraints": [],
+  "references": [
+    {
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 4.4: SIR model for mosquito vectors.",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter4/program_4_4/"
+    },
+    {
+      "citation": "Program 4.4 Python code (book website).",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter4/program_4_4/Program_4_4.py"
+    }
+  ],
+  "compartments": [
+    "X_H",
+    "Y_H",
+    "Z_H",
+    "X_M",
+    "Y_M"
+  ],
+  "parameters": {
+    "r": "rate at which humans are bitten",
+    "T_HM": "transmission probability to a human from an infectious mosquito bite",
+    "T_MH": "transmission probability to a mosquito biting an infectious human",
+    "gamma_H": "human recovery rate",
+    "mu_H": "human death rate",
+    "mu_M": "mosquito death rate",
+    "f_H": "human birth rate (K&R nu_H)",
+    "f_M": "mosquito birth rate (K&R nu_M)"
+  },
+  "ode": {
+    "dX_H": "f_H - X_H*r*T_HM*Y_M - mu_H*X_H",
+    "dY_H": "X_H*r*T_HM*Y_M - gamma_H*Y_H - mu_H*Y_H",
+    "dZ_H": "gamma_H*Y_H - mu_H*Z_H",
+    "dX_M": "f_M - X_M*r*T_MH*Y_H - mu_M*X_M",
+    "dY_M": "X_M*r*T_MH*Y_H - mu_M*Y_M"
+  },
+  "defaults": {
+    "r": 0.0005,
+    "T_HM": 0.5,
+    "T_MH": 0.8,
+    "gamma_H": 0.033,
+    "mu_H": 5.5e-05,
+    "mu_M": 0.143,
+    "f_H": 0.055,
+    "f_M": 1443.0
+  },
+  "notes": [
+    "Recovered humans Z_H are implicit in the code; written out here.",
+    "Births renamed nu_i -> f_i."
+  ],
+  "verify_skip": []
+}

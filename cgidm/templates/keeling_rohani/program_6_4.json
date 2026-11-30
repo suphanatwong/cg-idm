@@ -1,0 +1,106 @@
+{
+  "name": "KR_6_4",
+  "program": "6.4",
+  "title": "SIR model with demographic stochasticity",
+  "chapter": "6. Stochastic dynamics",
+  "kind": "stochastic_event",
+  "description": "Event-driven (Gillespie direct method) SIR with births and deaths; six events.",
+  "tags": [
+    "SIR",
+    "vital_dynamics",
+    "stochastic",
+    "gillespie"
+  ],
+  "features": {
+    "formalism": "gillespie",
+    "demography": "births_deaths"
+  },
+  "roles": {
+    "X": "susceptible",
+    "Y": "infectious",
+    "Z": "recovered"
+  },
+  "accepts_modifiers": [],
+  "constraints": [],
+  "references": [
+    {
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 6.4: SIR model with demographic stochasticity.",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter6/program_6_4/"
+    },
+    {
+      "citation": "Program 6.4 Python code (book website).",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter6/program_6_4/Program_6_4.py"
+    }
+  ],
+  "compartments": [
+    "X",
+    "Y",
+    "Z"
+  ],
+  "parameters": {
+    "beta": "transmission rate",
+    "gamma": "recovery rate",
+    "mu": "per-capita death rate (births mu*N keep N constant)"
+  },
+  "ode": {
+    "dX": "mu*N - beta*X*Y/N - mu*X",
+    "dY": "beta*X*Y/N - gamma*Y - mu*Y",
+    "dZ": "gamma*Y - mu*Z"
+  },
+  "events": [
+    {
+      "event": "infection",
+      "rate": "beta*X*Y/N",
+      "change": {
+        "X": -1,
+        "Y": 1
+      }
+    },
+    {
+      "event": "recovery",
+      "rate": "gamma*Y",
+      "change": {
+        "Y": -1,
+        "Z": 1
+      }
+    },
+    {
+      "event": "birth",
+      "rate": "mu*N",
+      "change": {
+        "X": 1
+      }
+    },
+    {
+      "event": "death of susceptible",
+      "rate": "mu*X",
+      "change": {
+        "X": -1
+      }
+    },
+    {
+      "event": "death of infectious",
+      "rate": "mu*Y",
+      "change": {
+        "Y": -1
+      }
+    },
+    {
+      "event": "death of recovered",
+      "rate": "mu*Z",
+      "change": {
+        "Z": -1
+      }
+    }
+  ],
+  "defaults": {
+    "beta": 1.0,
+    "gamma": 0.1,
+    "mu": 0.0005,
+    "N": 5000
+  },
+  "notes": [
+    "`ode` is the mean-field (deterministic) version; the program simulates the `events` stochastically."
+  ],
+  "verify_skip": []
+}

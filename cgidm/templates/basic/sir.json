@@ -1,0 +1,50 @@
+{
+  "name": "SIR",
+  "description": "Recovery gives lifelong immunity. The classic Kermack-McKendrick epidemic model; suits measles-like immunizing infections.",
+  "features": {
+    "infection_outcome": "SIR"
+  },
+  "roles": {
+    "S": "susceptible",
+    "I": "infectious",
+    "R": "recovered"
+  },
+  "accepts_modifiers": [
+    "density",
+    "stratify",
+    "vaccination",
+    "prophylaxis",
+    "treatment",
+    "quarantine",
+    "hospitalization",
+    "death",
+    "imports",
+    "vital",
+    "mortality"
+  ],
+  "references": [
+    {
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 2.1.",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter2/program_2_1/"
+    },
+    {
+      "citation": "Hethcote, H. W. (2000). The Mathematics of Infectious Diseases. SIAM Review, 42(4), 599-653.",
+      "link": "https://doi.org/10.1137/S0036144500371907"
+    }
+  ],
+  "compartments": [
+    "S",
+    "I",
+    "R"
+  ],
+  "parameters": {
+    "c": "contact rate",
+    "rho": "transmission probability per contact",
+    "nu": "recovery rate"
+  },
+  "ode": {
+    "dS": "-c*rho*S*I/N",
+    "dI": "c*rho*S*I/N - nu*I",
+    "dR": "nu*I"
+  }
+}

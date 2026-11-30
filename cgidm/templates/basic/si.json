@@ -1,0 +1,46 @@
+{
+  "name": "SI",
+  "description": "Infected individuals stay infectious for life; no recovery. Suits untreated chronic infections (e.g. HIV without treatment, some animal infections).",
+  "features": {
+    "infection_outcome": "SI"
+  },
+  "roles": {
+    "S": "susceptible",
+    "I": "infectious"
+  },
+  "accepts_modifiers": [
+    "density",
+    "stratify",
+    "vaccination",
+    "prophylaxis",
+    "treatment",
+    "quarantine",
+    "hospitalization",
+    "death",
+    "imports",
+    "vital",
+    "mortality"
+  ],
+  "references": [
+    {
+      "citation": "Hethcote, H. W. (2000). The Mathematics of Infectious Diseases. SIAM Review, 42(4), 599-653.",
+      "link": "https://doi.org/10.1137/S0036144500371907"
+    },
+    {
+      "citation": "Anderson, R. M. & May, R. M. (1991). Infectious Diseases of Humans: Dynamics and Control. Oxford University Press.",
+      "link": "https://global.oup.com/academic/product/infectious-diseases-of-humans-9780198540403"
+    }
+  ],
+  "compartments": [
+    "S",
+    "I"
+  ],
+  "parameters": {
+    "c": "contact rate",
+    "rho": "transmission probability per contact"
+  },
+  "ode": {
+    "dS": "-c*rho*S*I/N",
+    "dI": "c*rho*S*I/N"
+  }
+}

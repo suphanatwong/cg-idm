@@ -1,0 +1,65 @@
+{
+  "name": "KR_8_1",
+  "program": "8.1",
+  "title": "SIR model with paediatric vaccination",
+  "chapter": "8. Controlling infectious diseases",
+  "kind": "ode",
+  "description": "A proportion p of newborns is vaccinated into R. p = 0 until tV.",
+  "tags": [
+    "SIR",
+    "vital_dynamics",
+    "vaccination",
+    "newborn_vaccination"
+  ],
+  "features": {
+    "formalism": "ode",
+    "demography": "births_deaths",
+    "interventions": [
+      "newborn_vaccination"
+    ]
+  },
+  "roles": {
+    "S": "susceptible",
+    "I": "infectious",
+    "R": "recovered"
+  },
+  "accepts_modifiers": [],
+  "constraints": [
+    "0 <= p <= 1"
+  ],
+  "references": [
+    {
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 8.1: SIR model with paediatric vaccination.",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter8/program_8_1/"
+    },
+    {
+      "citation": "Program 8.1 Python code (book website).",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter8/program_8_1/Program_8_1.py"
+    }
+  ],
+  "compartments": [
+    "S",
+    "I",
+    "R"
+  ],
+  "parameters": {
+    "beta": "transmission rate",
+    "gamma": "recovery rate",
+    "mu": "per-capita death rate (= birth rate)",
+    "p": "proportion of newborns vaccinated (0 before tV)"
+  },
+  "ode": {
+    "dS": "mu*(1 - p) - beta*S*I - mu*S",
+    "dI": "beta*S*I - gamma*I - mu*I",
+    "dR": "mu*p + gamma*I - mu*R"
+  },
+  "defaults": {
+    "beta": 1.3076923076923077,
+    "gamma": 0.07692307692307693,
+    "mu": 3.913894324853229e-05,
+    "p": 0.95,
+    "tV": 36500
+  },
+  "notes": [],
+  "verify_skip": []
+}

@@ -1,0 +1,113 @@
+{
+  "name": "KR_6_2",
+  "program": "6.2",
+  "title": "SIR model with scaled additive noise",
+  "chapter": "6. Stochastic dynamics",
+  "kind": "sde",
+  "description": "SIR in numbers where each process (birth, infection, recovery, deaths) gets its own noise term scaled by the square root of its rate.",
+  "tags": [
+    "SIR",
+    "vital_dynamics",
+    "stochastic",
+    "scaled_noise"
+  ],
+  "features": {
+    "formalism": "sde",
+    "demography": "births_deaths"
+  },
+  "roles": {
+    "X": "susceptible",
+    "Y": "infectious",
+    "Z": "recovered"
+  },
+  "accepts_modifiers": [],
+  "constraints": [],
+  "references": [
+    {
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 6.2: SIR model with scaled additive noise.",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter6/program_6_2/"
+    },
+    {
+      "citation": "Program 6.2 Python code (book website).",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter6/program_6_2/Program_6_2.py"
+    }
+  ],
+  "compartments": [
+    "X",
+    "Y",
+    "Z"
+  ],
+  "parameters": {
+    "beta": "transmission rate",
+    "gamma": "recovery rate",
+    "mu": "per-capita death rate (births mu*N keep N constant)"
+  },
+  "ode": {
+    "dX": "mu*N - beta*X*Y/N - mu*X",
+    "dY": "beta*X*Y/N - gamma*Y - mu*Y",
+    "dZ": "gamma*Y - mu*Z"
+  },
+  "events": [
+    {
+      "event": "infection",
+      "rate": "beta*X*Y/N",
+      "change": {
+        "X": -1,
+        "Y": 1
+      },
+      "note": "plus sqrt(rate)*xi_k(t) noise"
+    },
+    {
+      "event": "recovery",
+      "rate": "gamma*Y",
+      "change": {
+        "Y": -1,
+        "Z": 1
+      },
+      "note": "plus sqrt(rate)*xi_k(t) noise"
+    },
+    {
+      "event": "birth",
+      "rate": "mu*N",
+      "change": {
+        "X": 1
+      },
+      "note": "plus sqrt(rate)*xi_k(t) noise"
+    },
+    {
+      "event": "death of susceptible",
+      "rate": "mu*X",
+      "change": {
+        "X": -1
+      },
+      "note": "plus sqrt(rate)*xi_k(t) noise"
+    },
+    {
+      "event": "death of infectious",
+      "rate": "mu*Y",
+      "change": {
+        "Y": -1
+      },
+      "note": "plus sqrt(rate)*xi_k(t) noise"
+    },
+    {
+      "event": "death of recovered",
+      "rate": "mu*Z",
+      "change": {
+        "Z": -1
+      },
+      "note": "plus sqrt(rate)*xi_k(t) noise"
+    }
+  ],
+  "defaults": {
+    "beta": 1.0,
+    "gamma": 0.1,
+    "mu": 5.479452054794521e-05,
+    "N": 1000000.0
+  },
+  "notes": [
+    "`ode` is the mean-field (deterministic) version; the program simulates the `events` stochastically.",
+    "The code's dX subtracts mu*Y (a typo for mu*X)."
+  ],
+  "verify_skip": []
+}

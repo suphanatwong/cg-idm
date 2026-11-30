@@ -1,0 +1,130 @@
+{
+  "name": "KR_3_4",
+  "program": "3.4",
+  "title": "SEIR model with 4 age groups and yearly aging",
+  "chapter": "3. Host heterogeneities",
+  "kind": "ode+events",
+  "description": "Age-structured SEIR with groups 0-6, 6-10, 10-20 and 20+ years. Infection, births and deaths are continuous; aging happens once a year as a discrete step.",
+  "tags": [
+    "SEIR",
+    "age_structure",
+    "vital_dynamics",
+    "latent_period"
+  ],
+  "features": {
+    "formalism": "ode+events",
+    "latent_period": true,
+    "demography": "births_deaths",
+    "population_structure": "age"
+  },
+  "roles": {
+    "S_1": "susceptible",
+    "S_2": "susceptible",
+    "S_3": "susceptible",
+    "S_4": "susceptible",
+    "E_1": "exposed",
+    "E_2": "exposed",
+    "E_3": "exposed",
+    "E_4": "exposed",
+    "I_1": "infectious",
+    "I_2": "infectious",
+    "I_3": "infectious",
+    "I_4": "infectious",
+    "R_1": "recovered",
+    "R_2": "recovered",
+    "R_3": "recovered",
+    "R_4": "recovered"
+  },
+  "accepts_modifiers": [],
+  "constraints": [],
+  "references": [
+    {
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 3.4: SEIR model with 4 age groups and yearly aging.",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter3/program_3_4/"
+    },
+    {
+      "citation": "Program 3.4 Python code (book website).",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter3/program_3_4/Program_3_4.py"
+    }
+  ],
+  "compartments": [
+    "S_1",
+    "S_2",
+    "S_3",
+    "S_4",
+    "E_1",
+    "E_2",
+    "E_3",
+    "E_4",
+    "I_1",
+    "I_2",
+    "I_3",
+    "I_4",
+    "R_1",
+    "R_2",
+    "R_3",
+    "R_4"
+  ],
+  "parameters": {
+    "beta_11": "transmission rate to age group 1 from age group 1",
+    "beta_12": "transmission rate to age group 1 from age group 2",
+    "beta_13": "transmission rate to age group 1 from age group 3",
+    "beta_14": "transmission rate to age group 1 from age group 4",
+    "beta_21": "transmission rate to age group 2 from age group 1",
+    "beta_22": "transmission rate to age group 2 from age group 2",
+    "beta_23": "transmission rate to age group 2 from age group 3",
+    "beta_24": "transmission rate to age group 2 from age group 4",
+    "beta_31": "transmission rate to age group 3 from age group 1",
+    "beta_32": "transmission rate to age group 3 from age group 2",
+    "beta_33": "transmission rate to age group 3 from age group 3",
+    "beta_34": "transmission rate to age group 3 from age group 4",
+    "beta_41": "transmission rate to age group 4 from age group 1",
+    "beta_42": "transmission rate to age group 4 from age group 2",
+    "beta_43": "transmission rate to age group 4 from age group 3",
+    "beta_44": "transmission rate to age group 4 from age group 4",
+    "sigma": "rate from E to I (1/sigma = latent period)",
+    "gamma": "recovery rate (1/gamma = infectious period)",
+    "mu_4": "death rate (only adults, group 4, die)",
+    "f": "birth rate into age group 1 (K&R nu_1*n_4: only adults give birth)"
+  },
+  "ode": {
+    "dS_1": "f - (beta_11*I_1 + beta_12*I_2 + beta_13*I_3 + beta_14*I_4)*S_1",
+    "dE_1": "(beta_11*I_1 + beta_12*I_2 + beta_13*I_3 + beta_14*I_4)*S_1 - sigma*E_1",
+    "dI_1": "sigma*E_1 - gamma*I_1",
+    "dR_1": "gamma*I_1",
+    "dS_2": "-(beta_21*I_1 + beta_22*I_2 + beta_23*I_3 + beta_24*I_4)*S_2",
+    "dE_2": "(beta_21*I_1 + beta_22*I_2 + beta_23*I_3 + beta_24*I_4)*S_2 - sigma*E_2",
+    "dI_2": "sigma*E_2 - gamma*I_2",
+    "dR_2": "gamma*I_2",
+    "dS_3": "-(beta_31*I_1 + beta_32*I_2 + beta_33*I_3 + beta_34*I_4)*S_3",
+    "dE_3": "(beta_31*I_1 + beta_32*I_2 + beta_33*I_3 + beta_34*I_4)*S_3 - sigma*E_3",
+    "dI_3": "sigma*E_3 - gamma*I_3",
+    "dR_3": "gamma*I_3",
+    "dS_4": "-(beta_41*I_1 + beta_42*I_2 + beta_43*I_3 + beta_44*I_4)*S_4 - mu_4*S_4",
+    "dE_4": "(beta_41*I_1 + beta_42*I_2 + beta_43*I_3 + beta_44*I_4)*S_4 - sigma*E_4 - mu_4*E_4",
+    "dI_4": "sigma*E_4 - gamma*I_4 - mu_4*I_4",
+    "dR_4": "gamma*I_4 - mu_4*R_4"
+  },
+  "events": [
+    {
+      "when": "every 365 days",
+      "action": "for each of S, E, I, R: move 1/6 of group 1 to group 2, 1/4 of group 2 to group 3, 1/10 of group 3 to group 4"
+    }
+  ],
+  "defaults": {
+    "sigma": 0.125,
+    "gamma": 0.2,
+    "mu_4": 4.9813200498132005e-05,
+    "f": 4.9813200498132005e-05,
+    "n": [
+      0.08,
+      0.05333333333333334,
+      0.13333333333333333,
+      0.7333333333333333
+    ]
+  },
+  "notes": [
+    "Death rates for groups 1-3 are 0 in the code and are left out."
+  ],
+  "verify_skip": []
+}

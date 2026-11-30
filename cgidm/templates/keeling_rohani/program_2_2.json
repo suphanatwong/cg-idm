@@ -1,0 +1,70 @@
+{
+  "name": "KR_2_2",
+  "program": "2.2",
+  "title": "SIR model with births and deaths",
+  "chapter": "2. Introduction to simple epidemic models",
+  "kind": "ode",
+  "description": "SIR with births equal to deaths (rate mu), so the population size is constant.",
+  "tags": [
+    "SIR",
+    "vital_dynamics"
+  ],
+  "features": {
+    "formalism": "ode",
+    "demography": "births_deaths"
+  },
+  "roles": {
+    "S": "susceptible",
+    "I": "infectious",
+    "R": "recovered"
+  },
+  "accepts_modifiers": [],
+  "equivalent_to": {
+    "template": "basic/sir",
+    "modifiers": [
+      "vital"
+    ],
+    "symbols": {
+      "c": "beta",
+      "rho": "1",
+      "nu": "gamma",
+      "N": "1",
+      "f": "mu"
+    }
+  },
+  "constraints": [
+    "S(0) + I(0) <= 1"
+  ],
+  "references": [
+    {
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 2.2: SIR model with births and deaths.",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter2/program_2_2/"
+    },
+    {
+      "citation": "Program 2.2 Python code (book website).",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter2/program_2_2/Program_2_2.py"
+    }
+  ],
+  "compartments": [
+    "S",
+    "I",
+    "R"
+  ],
+  "parameters": {
+    "beta": "transmission rate",
+    "gamma": "recovery rate (1/gamma = infectious period)",
+    "mu": "per-capita death rate (= population birth rate)"
+  },
+  "ode": {
+    "dS": "mu - beta*S*I - mu*S",
+    "dI": "beta*S*I - gamma*I - mu*I",
+    "dR": "gamma*I - mu*R"
+  },
+  "defaults": {
+    "mu": 3.913894324853229e-05,
+    "beta": 1.4246575342465753,
+    "gamma": 0.14285714285714285
+  },
+  "notes": [],
+  "verify_skip": []
+}

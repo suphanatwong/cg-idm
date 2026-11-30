@@ -1,0 +1,66 @@
+{
+  "name": "KR_3_1",
+  "program": "3.1",
+  "title": "SIS model with 2 risk groups",
+  "chapter": "3. Host heterogeneities",
+  "kind": "ode",
+  "description": "SIS with a high-risk (H) and low-risk (L) group and a 2x2 matrix of transmission rates. Variables are proportions of the total population.",
+  "tags": [
+    "SIS",
+    "risk_groups"
+  ],
+  "features": {
+    "formalism": "ode",
+    "infection_outcome": "SIS",
+    "population_structure": "risk_groups"
+  },
+  "roles": {
+    "S_H": "susceptible",
+    "I_H": "infectious",
+    "S_L": "susceptible",
+    "I_L": "infectious"
+  },
+  "accepts_modifiers": [],
+  "constraints": [
+    "n_H = proportion in high-risk group"
+  ],
+  "references": [
+    {
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 3.1: SIS model with 2 risk groups.",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter3/program_3_1/"
+    },
+    {
+      "citation": "Program 3.1 Python code (book website).",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter3/program_3_1/Program_3_1.py"
+    }
+  ],
+  "compartments": [
+    "S_H",
+    "I_H",
+    "S_L",
+    "I_L"
+  ],
+  "parameters": {
+    "beta_HH": "transmission rate, high-risk to high-risk",
+    "beta_HL": "transmission rate to high-risk from low-risk",
+    "beta_LH": "transmission rate to low-risk from high-risk",
+    "beta_LL": "transmission rate, low-risk to low-risk",
+    "gamma": "recovery rate"
+  },
+  "ode": {
+    "dS_H": "-(beta_HH*I_H + beta_HL*I_L)*S_H + gamma*I_H",
+    "dI_H": "(beta_HH*I_H + beta_HL*I_L)*S_H - gamma*I_H",
+    "dS_L": "-(beta_LH*I_H + beta_LL*I_L)*S_L + gamma*I_L",
+    "dI_L": "(beta_LH*I_H + beta_LL*I_L)*S_L - gamma*I_L"
+  },
+  "defaults": {
+    "beta_HH": 10,
+    "beta_HL": 0.1,
+    "beta_LH": 0.1,
+    "beta_LL": 1,
+    "gamma": 1,
+    "n_H": 0.2
+  },
+  "notes": [],
+  "verify_skip": []
+}

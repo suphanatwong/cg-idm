@@ -1,0 +1,72 @@
+{
+  "name": "KR_6_1",
+  "program": "6.1",
+  "title": "SIR model with constant additive noise",
+  "chapter": "6. Stochastic dynamics",
+  "kind": "sde",
+  "description": "SIR in numbers with Gaussian noise added to the transmission term only (time-stepped with step dt).",
+  "tags": [
+    "SIR",
+    "vital_dynamics",
+    "stochastic",
+    "additive_noise"
+  ],
+  "features": {
+    "formalism": "sde",
+    "demography": "births_deaths"
+  },
+  "roles": {
+    "X": "susceptible",
+    "Y": "infectious",
+    "Z": "recovered"
+  },
+  "accepts_modifiers": [],
+  "constraints": [],
+  "references": [
+    {
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 6.1: SIR model with constant additive noise.",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter6/program_6_1/"
+    },
+    {
+      "citation": "Program 6.1 Python code (book website).",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter6/program_6_1/Program_6_1.py"
+    }
+  ],
+  "compartments": [
+    "X",
+    "Y",
+    "Z"
+  ],
+  "parameters": {
+    "beta": "transmission rate",
+    "gamma": "recovery rate",
+    "mu": "per-capita death rate (births mu*N keep N constant)"
+  },
+  "ode": {
+    "dX": "mu*N - beta*X*Y/N - mu*X",
+    "dY": "beta*X*Y/N - gamma*Y - mu*Y",
+    "dZ": "gamma*Y - mu*Z"
+  },
+  "events": [
+    {
+      "event": "noise",
+      "rate": "noise*xi(t)",
+      "change": {
+        "X": -1,
+        "Y": 1
+      },
+      "note": "xi ~ N(0, 1) drawn each step, scaled by the step size"
+    }
+  ],
+  "defaults": {
+    "beta": 1.0,
+    "noise": 10,
+    "gamma": 0.1,
+    "mu": 5.479452054794521e-05,
+    "N": 1000000.0
+  },
+  "notes": [
+    "`ode` is the mean-field (deterministic) version; the program simulates the `events` stochastically."
+  ],
+  "verify_skip": []
+}

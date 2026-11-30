@@ -1,0 +1,109 @@
+{
+  "name": "KR_6_5",
+  "program": "6.5",
+  "title": "SIR model with tau-leap method",
+  "chapter": "6. Stochastic dynamics",
+  "kind": "stochastic_event",
+  "description": "As Program 6.4, but each fixed step tau draws a Poisson number of every event (Gillespie 2001 tau-leap).",
+  "tags": [
+    "SIR",
+    "vital_dynamics",
+    "stochastic",
+    "tau_leap"
+  ],
+  "features": {
+    "formalism": "tau_leap",
+    "demography": "births_deaths"
+  },
+  "roles": {
+    "X": "susceptible",
+    "Y": "infectious",
+    "Z": "recovered"
+  },
+  "accepts_modifiers": [],
+  "constraints": [
+    "tau must be specified"
+  ],
+  "references": [
+    {
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 6.5: SIR model with tau-leap method.",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter6/program_6_5/"
+    },
+    {
+      "citation": "Program 6.5 Python code (book website).",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter6/program_6_5/Program_6_5.py"
+    }
+  ],
+  "compartments": [
+    "X",
+    "Y",
+    "Z"
+  ],
+  "parameters": {
+    "beta": "transmission rate",
+    "gamma": "recovery rate",
+    "mu": "per-capita death rate (births mu*N keep N constant)"
+  },
+  "ode": {
+    "dX": "mu*N - beta*X*Y/N - mu*X",
+    "dY": "beta*X*Y/N - gamma*Y - mu*Y",
+    "dZ": "gamma*Y - mu*Z"
+  },
+  "events": [
+    {
+      "event": "infection",
+      "rate": "beta*X*Y/N",
+      "change": {
+        "X": -1,
+        "Y": 1
+      }
+    },
+    {
+      "event": "recovery",
+      "rate": "gamma*Y",
+      "change": {
+        "Y": -1,
+        "Z": 1
+      }
+    },
+    {
+      "event": "birth",
+      "rate": "mu*N",
+      "change": {
+        "X": 1
+      }
+    },
+    {
+      "event": "death of susceptible",
+      "rate": "mu*X",
+      "change": {
+        "X": -1
+      }
+    },
+    {
+      "event": "death of infectious",
+      "rate": "mu*Y",
+      "change": {
+        "Y": -1
+      }
+    },
+    {
+      "event": "death of recovered",
+      "rate": "mu*Z",
+      "change": {
+        "Z": -1
+      }
+    }
+  ],
+  "defaults": {
+    "beta": 1.0,
+    "gamma": 0.1,
+    "mu": 0.0005,
+    "N": 5000,
+    "tau": 1.0
+  },
+  "notes": [
+    "`ode` is the mean-field (deterministic) version; the program simulates the `events` stochastically."
+  ],
+  "verify_skip": []
+}

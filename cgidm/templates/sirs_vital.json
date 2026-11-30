@@ -1,5 +1,0 @@
-{"name": "SIRS_vital", "compartments": ["S","I","R"],
- "parameters": {"c": "contact rate", "rho": "transmission probability per contact", "nu": "recovery rate",
-                "omega": "waning immunity rate", "f": "birth rate", "mu": "death rate"},
- "ode": {"dS": "f*N - c*rho*S*I/N + omega*R - mu*S", "dI": "c*rho*S*I/N - nu*I - mu*I",
-         "dR": "nu*I - omega*R - mu*R"}}

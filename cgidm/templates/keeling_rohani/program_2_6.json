@@ -1,0 +1,79 @@
+{
+  "name": "KR_2_6",
+  "program": "2.6",
+  "title": "SEIR model",
+  "chapter": "2. Introduction to simple epidemic models",
+  "kind": "ode",
+  "description": "SIR with a latent (exposed, not yet infectious) class E, with births and deaths.",
+  "tags": [
+    "SEIR",
+    "latent_period",
+    "vital_dynamics"
+  ],
+  "features": {
+    "formalism": "ode",
+    "latent_period": true,
+    "demography": "births_deaths"
+  },
+  "roles": {
+    "S": "susceptible",
+    "E": "exposed",
+    "I": "infectious",
+    "R": "recovered"
+  },
+  "accepts_modifiers": [],
+  "equivalent_to": {
+    "template": "basic/seir",
+    "modifiers": [
+      "vital"
+    ],
+    "symbols": {
+      "c": "beta",
+      "rho": "1",
+      "nu": "gamma",
+      "N": "1",
+      "f": "mu"
+    }
+  },
+  "constraints": [
+    "S(0) + E(0) + I(0) <= 1"
+  ],
+  "references": [
+    {
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 2.6: SEIR model.",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter2/program_2_6/"
+    },
+    {
+      "citation": "Program 2.6 Python code (book website).",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter2/program_2_6/Program_2_6.py"
+    }
+  ],
+  "compartments": [
+    "S",
+    "E",
+    "I",
+    "R"
+  ],
+  "parameters": {
+    "beta": "transmission rate",
+    "gamma": "recovery rate (1/gamma = infectious period)",
+    "sigma": "rate from E to I (1/sigma = latent period)",
+    "mu": "per-capita death rate (= population birth rate)"
+  },
+  "ode": {
+    "dS": "mu - beta*S*I - mu*S",
+    "dE": "beta*S*I - sigma*E - mu*E",
+    "dI": "sigma*E - gamma*I - mu*I",
+    "dR": "gamma*I - mu*R"
+  },
+  "defaults": {
+    "mu": 3.913894324853229e-05,
+    "beta": 1.4246575342465753,
+    "sigma": 0.07142857142857142,
+    "gamma": 0.14285714285714285
+  },
+  "notes": [
+    "R is implicit in the code (R = 1 - S - E - I); written out here."
+  ],
+  "verify_skip": []
+}

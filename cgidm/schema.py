@@ -12,6 +12,8 @@ class Intervention:
     acts_on: str = ""          # parameter it modifies, e.g. "c_m" or "f" (entry)
     form: str = ""             # e.g. "*(1-int_efficacy)", "births into R"
     start: float | None = None # time step it starts; None = from t=0
+    kind: str = ""             # ontology intervention type, e.g. "vaccination", "quarantine"
+    targets: list[str] = field(default_factory=list)  # groups it targets; [] = everyone
 
 
 @dataclass
@@ -22,6 +24,18 @@ class ProblemSpec:
     vital_dynamics: bool = False
     latent_period: bool | None = None       # None = let template/LLM decide
     waning_immunity: bool = False
+    recovery: str | None = None             # none (SI) | susceptible (SIS) | immune (SIR); None = immune
+    carrier: bool = False                   # chronic carrier class C after acute infection
+    disease_mortality: bool = False         # infection-induced deaths
+    transmission_scaling: str = "frequency" # frequency (S*I/N) | density (S*I)
+    population_structure: str = "homogeneous"  # risk_groups | age | metapopulation | lattice | network | spatial
+    strains: int = 1                        # number of pathogen strains
+    forcing: list[str] = field(default_factory=list)  # seasonal | term_time | seasonal_births
+    imports: bool = False                   # infection imported from outside
+    formalism: str = "ode"                  # ode | ode+events | sde | gillespie | tau_leap | ...
+    groups: list[str] = field(default_factory=list)   # sub-populations, e.g. ["prisoner", "staff"]
+    outcomes: list[str] = field(default_factory=list) # hospitalization | death (need compartments)
+    required_compartments: list[str] = field(default_factory=list)  # names the model must have
     interventions: list[Intervention] = field(default_factory=list)
     assumptions: dict[str, Any] = field(default_factory=dict)
 

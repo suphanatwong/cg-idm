@@ -1,4 +1,4 @@
 {"disease": "measles", "transmission": "direct", "hosts": ["human"],
  "vital_dynamics": true, "latent_period": true, "waning_immunity": false,
- "interventions": [{"name": "vaccination", "acts_on": "f", "form": "fraction pv of births enter R", "start": null}],
+ "interventions": [{"name": "vaccination", "acts_on": "f", "form": "fraction pv of births enter R", "start": null, "kind": "newborn_vaccination"}],
  "assumptions": {"vaccine_efficacy": 1.0, "vaccination_timing": "before entry"}}

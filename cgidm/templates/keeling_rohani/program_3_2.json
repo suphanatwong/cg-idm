@@ -1,0 +1,115 @@
+{
+  "name": "KR_3_2",
+  "program": "3.2",
+  "title": "SIS model with multiple risk groups",
+  "chapter": "3. Host heterogeneities",
+  "kind": "ode",
+  "description": "SIS with m risk groups and an m x m transmission matrix (instantiated with the code's m = 5).",
+  "tags": [
+    "SIS",
+    "risk_groups"
+  ],
+  "features": {
+    "formalism": "ode",
+    "infection_outcome": "SIS",
+    "population_structure": "risk_groups"
+  },
+  "roles": {
+    "S_1": "susceptible",
+    "I_1": "infectious",
+    "S_2": "susceptible",
+    "I_2": "infectious",
+    "S_3": "susceptible",
+    "I_3": "infectious",
+    "S_4": "susceptible",
+    "I_4": "infectious",
+    "S_5": "susceptible",
+    "I_5": "infectious"
+  },
+  "accepts_modifiers": [],
+  "constraints": [
+    "m <= 20",
+    "beta usually symmetric"
+  ],
+  "references": [
+    {
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 3.2: SIS model with multiple risk groups.",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter3/program_3_2/"
+    },
+    {
+      "citation": "Program 3.2 Python code (book website).",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter3/program_3_2/Program_3_2.py"
+    }
+  ],
+  "compartments": [
+    "S_1",
+    "I_1",
+    "S_2",
+    "I_2",
+    "S_3",
+    "I_3",
+    "S_4",
+    "I_4",
+    "S_5",
+    "I_5"
+  ],
+  "parameters": {
+    "beta_11": "transmission rate to group 1 from group 1",
+    "beta_12": "transmission rate to group 1 from group 2",
+    "beta_13": "transmission rate to group 1 from group 3",
+    "beta_14": "transmission rate to group 1 from group 4",
+    "beta_15": "transmission rate to group 1 from group 5",
+    "beta_21": "transmission rate to group 2 from group 1",
+    "beta_22": "transmission rate to group 2 from group 2",
+    "beta_23": "transmission rate to group 2 from group 3",
+    "beta_24": "transmission rate to group 2 from group 4",
+    "beta_25": "transmission rate to group 2 from group 5",
+    "beta_31": "transmission rate to group 3 from group 1",
+    "beta_32": "transmission rate to group 3 from group 2",
+    "beta_33": "transmission rate to group 3 from group 3",
+    "beta_34": "transmission rate to group 3 from group 4",
+    "beta_35": "transmission rate to group 3 from group 5",
+    "beta_41": "transmission rate to group 4 from group 1",
+    "beta_42": "transmission rate to group 4 from group 2",
+    "beta_43": "transmission rate to group 4 from group 3",
+    "beta_44": "transmission rate to group 4 from group 4",
+    "beta_45": "transmission rate to group 4 from group 5",
+    "beta_51": "transmission rate to group 5 from group 1",
+    "beta_52": "transmission rate to group 5 from group 2",
+    "beta_53": "transmission rate to group 5 from group 3",
+    "beta_54": "transmission rate to group 5 from group 4",
+    "beta_55": "transmission rate to group 5 from group 5",
+    "gamma_1": "recovery rate, group 1",
+    "gamma_2": "recovery rate, group 2",
+    "gamma_3": "recovery rate, group 3",
+    "gamma_4": "recovery rate, group 4",
+    "gamma_5": "recovery rate, group 5"
+  },
+  "ode": {
+    "dS_1": "-(beta_11*I_1 + beta_12*I_2 + beta_13*I_3 + beta_14*I_4 + beta_15*I_5)*S_1 + gamma_1*I_1",
+    "dI_1": "(beta_11*I_1 + beta_12*I_2 + beta_13*I_3 + beta_14*I_4 + beta_15*I_5)*S_1 - gamma_1*I_1",
+    "dS_2": "-(beta_21*I_1 + beta_22*I_2 + beta_23*I_3 + beta_24*I_4 + beta_25*I_5)*S_2 + gamma_2*I_2",
+    "dI_2": "(beta_21*I_1 + beta_22*I_2 + beta_23*I_3 + beta_24*I_4 + beta_25*I_5)*S_2 - gamma_2*I_2",
+    "dS_3": "-(beta_31*I_1 + beta_32*I_2 + beta_33*I_3 + beta_34*I_4 + beta_35*I_5)*S_3 + gamma_3*I_3",
+    "dI_3": "(beta_31*I_1 + beta_32*I_2 + beta_33*I_3 + beta_34*I_4 + beta_35*I_5)*S_3 - gamma_3*I_3",
+    "dS_4": "-(beta_41*I_1 + beta_42*I_2 + beta_43*I_3 + beta_44*I_4 + beta_45*I_5)*S_4 + gamma_4*I_4",
+    "dI_4": "(beta_41*I_1 + beta_42*I_2 + beta_43*I_3 + beta_44*I_4 + beta_45*I_5)*S_4 - gamma_4*I_4",
+    "dS_5": "-(beta_51*I_1 + beta_52*I_2 + beta_53*I_3 + beta_54*I_4 + beta_55*I_5)*S_5 + gamma_5*I_5",
+    "dI_5": "(beta_51*I_1 + beta_52*I_2 + beta_53*I_3 + beta_54*I_4 + beta_55*I_5)*S_5 - gamma_5*I_5"
+  },
+  "defaults": {
+    "m": 5,
+    "n": [
+      0.06,
+      0.31,
+      0.52,
+      0.08,
+      0.03
+    ],
+    "gamma": 0.2
+  },
+  "notes": [
+    "The code tracks only I_i with S_i = n_i - I_i; S_i is written out here."
+  ],
+  "verify_skip": []
+}

@@ -1,0 +1,47 @@
+{
+  "name": "SIS",
+  "description": "Recovery gives no immunity; recovered individuals return to S. Suits many bacterial and sexually transmitted infections (e.g. gonorrhoea).",
+  "features": {
+    "infection_outcome": "SIS"
+  },
+  "roles": {
+    "S": "susceptible",
+    "I": "infectious"
+  },
+  "accepts_modifiers": [
+    "density",
+    "stratify",
+    "vaccination",
+    "prophylaxis",
+    "treatment",
+    "quarantine",
+    "hospitalization",
+    "death",
+    "imports",
+    "vital",
+    "mortality"
+  ],
+  "references": [
+    {
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 2.5.",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter2/program_2_5/"
+    },
+    {
+      "citation": "Hethcote, H. W. (2000). The Mathematics of Infectious Diseases. SIAM Review, 42(4), 599-653.",
+      "link": "https://doi.org/10.1137/S0036144500371907"
+    }
+  ],
+  "compartments": [
+    "S",
+    "I"
+  ],
+  "parameters": {
+    "c": "contact rate",
+    "rho": "transmission probability per contact",
+    "nu": "recovery rate (recovered individuals return to susceptible)"
+  },
+  "ode": {
+    "dS": "-c*rho*S*I/N + nu*I",
+    "dI": "c*rho*S*I/N - nu*I"
+  }
+}

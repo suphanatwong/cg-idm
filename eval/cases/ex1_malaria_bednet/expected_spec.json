@@ -1,4 +1,4 @@
 {"disease": "malaria", "transmission": "vector", "hosts": ["human", "mosquito"],
- "vital_dynamics": true, "latent_period": false, "waning_immunity": false,
+ "vital_dynamics": true, "latent_period": false, "waning_immunity": false, "recovery": "susceptible",
  "interventions": [{"name": "bed net", "acts_on": "c_m", "form": "*(1-int_efficacy)", "start": 250}],
  "assumptions": {"rho": 1}}

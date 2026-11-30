@@ -1,0 +1,84 @@
+{
+  "name": "KR_2_7",
+  "program": "2.7",
+  "title": "SIR model with carrier state",
+  "chapter": "2. Introduction to simple epidemic models",
+  "kind": "ode",
+  "description": "A proportion q of recovering acute infections become chronic carriers C, who transmit at a reduced relative rate epsilon and recover at rate Gamma.",
+  "tags": [
+    "SIR",
+    "carrier",
+    "vital_dynamics"
+  ],
+  "features": {
+    "formalism": "ode",
+    "carrier": true,
+    "demography": "births_deaths"
+  },
+  "roles": {
+    "S": "susceptible",
+    "I": "infectious",
+    "C": "carrier",
+    "R": "recovered"
+  },
+  "accepts_modifiers": [],
+  "equivalent_to": {
+    "template": "basic/sicr",
+    "modifiers": [
+      "vital"
+    ],
+    "symbols": {
+      "c": "beta",
+      "rho": "1",
+      "nu": "gamma",
+      "N": "1",
+      "f": "mu",
+      "nu_c": "Gamma"
+    }
+  },
+  "constraints": [
+    "S(0) + I(0) + C(0) <= 1"
+  ],
+  "references": [
+    {
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 2.7: SIR model with carrier state.",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter2/program_2_7/"
+    },
+    {
+      "citation": "Program 2.7 Python code (book website).",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter2/program_2_7/Program_2_7.py"
+    }
+  ],
+  "compartments": [
+    "S",
+    "I",
+    "C",
+    "R"
+  ],
+  "parameters": {
+    "beta": "transmission rate",
+    "gamma": "recovery rate (1/gamma = infectious period)",
+    "mu": "per-capita death rate (= population birth rate)",
+    "epsilon": "relative transmission from carriers compared with I",
+    "q": "proportion of infections that become carriers",
+    "Gamma": "carrier recovery rate (1/Gamma = carrier duration)"
+  },
+  "ode": {
+    "dS": "mu - beta*S*(I + epsilon*C) - mu*S",
+    "dI": "beta*S*(I + epsilon*C) - gamma*I - mu*I",
+    "dC": "q*gamma*I - Gamma*C - mu*C",
+    "dR": "(1 - q)*gamma*I + Gamma*C - mu*R"
+  },
+  "defaults": {
+    "beta": 0.2,
+    "epsilon": 0.1,
+    "gamma": 0.01,
+    "Gamma": 0.001,
+    "mu": 5.479452054794521e-05,
+    "q": 0.4
+  },
+  "notes": [
+    "R is implicit in the code; written out here."
+  ],
+  "verify_skip": []
+}

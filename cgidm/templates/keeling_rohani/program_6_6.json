@@ -1,0 +1,130 @@
+{
+  "name": "KR_6_6",
+  "program": "6.6",
+  "title": "SIR model with two types of imports",
+  "chapter": "6. Stochastic dynamics",
+  "kind": "stochastic_event",
+  "description": "Event-driven SIR with infection imported from an external force of infection (epsilon*X) and from infectious immigrants (delta).",
+  "tags": [
+    "SIR",
+    "vital_dynamics",
+    "stochastic",
+    "gillespie",
+    "imports"
+  ],
+  "features": {
+    "formalism": "gillespie",
+    "imports": true,
+    "demography": "births_deaths"
+  },
+  "roles": {
+    "X": "susceptible",
+    "Y": "infectious",
+    "Z": "recovered"
+  },
+  "accepts_modifiers": [],
+  "constraints": [],
+  "references": [
+    {
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 6.6: SIR model with two types of imports.",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter6/program_6_6/"
+    },
+    {
+      "citation": "Program 6.6 Python code (book website).",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter6/program_6_6/Program_6_6.py"
+    }
+  ],
+  "compartments": [
+    "X",
+    "Y",
+    "Z"
+  ],
+  "parameters": {
+    "beta": "transmission rate",
+    "gamma": "recovery rate",
+    "mu": "per-capita death rate (births mu*N keep N constant)",
+    "epsilon": "external force of infection on susceptibles",
+    "delta": "rate infectious individuals arrive from outside"
+  },
+  "ode": {
+    "dX": "mu*N - beta*X*Y/N - epsilon*X - mu*X",
+    "dY": "beta*X*Y/N + epsilon*X + delta - gamma*Y - mu*Y",
+    "dZ": "gamma*Y - mu*Z"
+  },
+  "events": [
+    {
+      "event": "infection",
+      "rate": "beta*X*Y/N",
+      "change": {
+        "X": -1,
+        "Y": 1
+      }
+    },
+    {
+      "event": "recovery",
+      "rate": "gamma*Y",
+      "change": {
+        "Y": -1,
+        "Z": 1
+      }
+    },
+    {
+      "event": "birth",
+      "rate": "mu*N",
+      "change": {
+        "X": 1
+      }
+    },
+    {
+      "event": "death of susceptible",
+      "rate": "mu*X",
+      "change": {
+        "X": -1
+      }
+    },
+    {
+      "event": "death of infectious",
+      "rate": "mu*Y",
+      "change": {
+        "Y": -1
+      }
+    },
+    {
+      "event": "death of recovered",
+      "rate": "mu*Z",
+      "change": {
+        "Z": -1
+      }
+    },
+    {
+      "event": "external infection",
+      "rate": "epsilon*X",
+      "change": {
+        "X": -1,
+        "Y": 1
+      }
+    },
+    {
+      "event": "infectious immigrant",
+      "rate": "delta",
+      "change": {
+        "Y": 1
+      }
+    }
+  ],
+  "defaults": {
+    "beta": 1.0,
+    "gamma": 0.1,
+    "mu": 0.0005,
+    "N": 5000,
+    "delta": 0.01,
+    "epsilon": "delta*10/N"
+  },
+  "notes": [
+    "`ode` is the mean-field (deterministic) version; the program simulates the `events` stochastically.",
+    "Immigration (delta) adds individuals, so flows are not conserved."
+  ],
+  "verify_skip": [
+    "conservation"
+  ]
+}

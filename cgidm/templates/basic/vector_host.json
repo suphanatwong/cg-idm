@@ -1,0 +1,54 @@
+{
+  "name": "vector_host_SIS_SI",
+  "description": "Ross-Macdonald style host-vector model: humans are SIS (S_h, I_h), mosquitoes are SI (S_m, I_m, infectious for life). Transmission happens only between hosts and vectors via bites.",
+  "features": {
+    "transmission_route": "vector",
+    "infection_outcome": "SIS"
+  },
+  "roles": {
+    "S_h": "susceptible",
+    "I_h": "infectious",
+    "S_m": "susceptible",
+    "I_m": "infectious"
+  },
+  "accepts_modifiers": [
+    "density",
+    "stratify",
+    "vaccination",
+    "prophylaxis",
+    "treatment",
+    "quarantine",
+    "hospitalization",
+    "death",
+    "imports",
+    "vital",
+    "mortality"
+  ],
+  "references": [
+    {
+      "citation": "Smith, D. L. et al. (2012). Ross, Macdonald, and a Theory for the Dynamics and Control of Mosquito-Transmitted Pathogens. PLoS Pathogens, 8(4), e1002588.",
+      "link": "https://doi.org/10.1371/journal.ppat.1002588"
+    },
+    {
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Chapter 2.",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter2/"
+    }
+  ],
+  "compartments": [
+    "S_h",
+    "I_h",
+    "S_m",
+    "I_m"
+  ],
+  "parameters": {
+    "c_m": "mosquito bite rate",
+    "rho": "transmission probability per bite",
+    "nu": "human recovery rate"
+  },
+  "ode": {
+    "dS_h": "-c_m*rho*S_h*I_m/N_h + nu*I_h",
+    "dI_h": "c_m*rho*S_h*I_m/N_h - nu*I_h",
+    "dS_m": "-c_m*rho*S_m*I_h/N_h",
+    "dI_m": "c_m*rho*S_m*I_h/N_h"
+  }
+}

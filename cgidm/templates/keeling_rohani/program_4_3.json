@@ -1,0 +1,74 @@
+{
+  "name": "KR_4_3",
+  "program": "4.3",
+  "title": "Full partial immunity model",
+  "chapter": "4. Multi-pathogen / multi-host models",
+  "kind": "ode",
+  "description": "Two-strain SEIR-type model with convalescence, co-infection, temporary and permanent cross-immunity and differential mortality (book section 4.1.5).",
+  "tags": [
+    "SEIR",
+    "multi_strain",
+    "partial_immunity",
+    "disease_mortality"
+  ],
+  "features": {
+    "formalism": "ode",
+    "latent_period": true,
+    "disease_mortality": true,
+    "strains": "multi"
+  },
+  "roles": {
+    "S": "susceptible",
+    "E_1": "exposed",
+    "E_2": "exposed",
+    "I_1": "infectious",
+    "I_2": "infectious",
+    "C_1": "carrier",
+    "C_2": "carrier",
+    "R_1": "recovered",
+    "R_2": "recovered",
+    "R_12": "recovered"
+  },
+  "accepts_modifiers": [],
+  "constraints": [
+    "rho_i, phi_i, psi_i in [0, 1]",
+    "N = 1"
+  ],
+  "references": [
+    {
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 4.3: Full partial immunity model.",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter4/program_4_3/"
+    }
+  ],
+  "compartments": [
+    "S",
+    "E_1",
+    "E_2",
+    "I_1",
+    "I_2",
+    "C_1",
+    "C_2",
+    "R_1",
+    "R_2",
+    "R_12"
+  ],
+  "parameters": {
+    "beta_i": "transmission rate, strain i",
+    "sigma_i": "rate from E to I",
+    "gamma_i": "recovery rate",
+    "delta_i": "rate leaving the convalescent class",
+    "nu": "per-capita birth rate",
+    "mu": "per-capita death rate",
+    "rho_i": "probability of infection-induced mortality",
+    "phi_i": "co-infection probability",
+    "xi_i": "temporary immuno-suppression / cross-immunity",
+    "alpha_i": "permanent immuno-suppression / cross-immunity",
+    "psi_i": "differential infection-induced mortality"
+  },
+  "ode": null,
+  "defaults": {},
+  "notes": [
+    "The website publishes no code for this program, and its equations exist only as an image, so `ode` is left empty. See book section 4.1.5."
+  ],
+  "verify_skip": []
+}

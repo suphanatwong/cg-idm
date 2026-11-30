@@ -1,0 +1,63 @@
+{
+  "name": "KR_8_2",
+  "program": "8.2",
+  "title": "SIR model with wildlife vaccination",
+  "chapter": "8. Controlling infectious diseases",
+  "kind": "ode",
+  "description": "Random vaccination of susceptibles at rate v (0 until tV).",
+  "tags": [
+    "SIR",
+    "vital_dynamics",
+    "vaccination",
+    "random_vaccination"
+  ],
+  "features": {
+    "formalism": "ode",
+    "demography": "births_deaths",
+    "interventions": [
+      "random_vaccination"
+    ]
+  },
+  "roles": {
+    "S": "susceptible",
+    "I": "infectious",
+    "R": "recovered"
+  },
+  "accepts_modifiers": [],
+  "constraints": [],
+  "references": [
+    {
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 8.2: SIR model with wildlife vaccination.",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter8/program_8_2/"
+    },
+    {
+      "citation": "Program 8.2 Python code (book website).",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter8/program_8_2/Program_8_2.py"
+    }
+  ],
+  "compartments": [
+    "S",
+    "I",
+    "R"
+  ],
+  "parameters": {
+    "beta": "transmission rate",
+    "gamma": "recovery rate",
+    "mu": "per-capita death rate (= birth rate)",
+    "v": "vaccination rate of susceptibles (0 before tV)"
+  },
+  "ode": {
+    "dS": "mu - beta*S*I - mu*S - v*S",
+    "dI": "beta*S*I - gamma*I - mu*I",
+    "dR": "v*S + gamma*I - mu*R"
+  },
+  "defaults": {
+    "beta": 1.4246575342465753,
+    "gamma": 0.14285714285714285,
+    "mu": 0.000273972602739726,
+    "v": 0.002,
+    "tV": 1825
+  },
+  "notes": [],
+  "verify_skip": []
+}

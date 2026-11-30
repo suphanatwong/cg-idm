@@ -1,0 +1,53 @@
+{
+  "name": "SICR",
+  "description": "SIR where a fraction q of acute infections become chronic carriers C, who transmit at a reduced relative rate epsilon and recover at rate nu_c. Suits hepatitis B, typhoid, herpes-type infections.",
+  "features": {
+    "infection_outcome": "SIR",
+    "carrier": true
+  },
+  "roles": {
+    "S": "susceptible",
+    "I": "infectious",
+    "C": "carrier",
+    "R": "recovered"
+  },
+  "accepts_modifiers": [
+    "density",
+    "stratify",
+    "vaccination",
+    "prophylaxis",
+    "treatment",
+    "quarantine",
+    "hospitalization",
+    "death",
+    "imports",
+    "vital",
+    "mortality"
+  ],
+  "references": [
+    {
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 2.7.",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter2/program_2_7/"
+    }
+  ],
+  "compartments": [
+    "S",
+    "I",
+    "C",
+    "R"
+  ],
+  "parameters": {
+    "c": "contact rate",
+    "rho": "transmission probability per contact",
+    "epsilon": "relative infectiousness of carriers compared with I",
+    "nu": "recovery rate from acute infection",
+    "q": "proportion of recovering acute infections that become chronic carriers",
+    "nu_c": "carrier recovery rate"
+  },
+  "ode": {
+    "dS": "-c*rho*S*(I + epsilon*C)/N",
+    "dI": "c*rho*S*(I + epsilon*C)/N - nu*I",
+    "dC": "q*nu*I - nu_c*C",
+    "dR": "(1 - q)*nu*I + nu_c*C"
+  }
+}

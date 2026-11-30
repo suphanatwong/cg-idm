@@ -1,0 +1,63 @@
+{
+  "name": "KR_2_1",
+  "program": "2.1",
+  "title": "Simple SIR model",
+  "chapter": "2. Introduction to simple epidemic models",
+  "kind": "ode",
+  "description": "Closed population SIR with frequency-dependent transmission (proportions).",
+  "tags": [
+    "SIR"
+  ],
+  "features": {
+    "formalism": "ode"
+  },
+  "roles": {
+    "S": "susceptible",
+    "I": "infectious",
+    "R": "recovered"
+  },
+  "accepts_modifiers": [],
+  "equivalent_to": {
+    "template": "basic/sir",
+    "modifiers": [],
+    "symbols": {
+      "c": "beta",
+      "rho": "1",
+      "nu": "gamma",
+      "N": "1"
+    }
+  },
+  "constraints": [
+    "S(0) + I(0) <= 1"
+  ],
+  "references": [
+    {
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 2.1: Simple SIR model.",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter2/program_2_1/"
+    },
+    {
+      "citation": "Program 2.1 Python code (book website).",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter2/program_2_1/Program_2_1.py"
+    }
+  ],
+  "compartments": [
+    "S",
+    "I",
+    "R"
+  ],
+  "parameters": {
+    "beta": "transmission rate",
+    "gamma": "recovery rate (1/gamma = infectious period)"
+  },
+  "ode": {
+    "dS": "-beta*S*I",
+    "dI": "beta*S*I - gamma*I",
+    "dR": "gamma*I"
+  },
+  "defaults": {
+    "beta": 1.4247,
+    "gamma": 0.14286
+  },
+  "notes": [],
+  "verify_skip": []
+}

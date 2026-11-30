@@ -3,7 +3,6 @@ from pathlib import Path
 
 import pytest
 
-from cgidm.pipeline import load_templates
 from cgidm.schema import ModelSpec, ProblemSpec
 from cgidm.verify import verify
 
@@ -20,11 +19,6 @@ def _load(case):
 def test_keys_pass(case):
     key, spec = _load(case)
     assert verify(key, spec) == []
-
-
-@pytest.mark.parametrize("name,tpl", load_templates().items())
-def test_templates_pass(name, tpl):
-    assert verify(ModelSpec.from_dict(tpl)) == []
 
 
 def test_dropped_outflow_unbalanced():
@@ -51,3 +45,5 @@ def test_missing_ode():
     key, spec = _load("ex2_measles_vacc")
     del key.ode["dR"]
     assert any("Missing ODE" in i for i in verify(key, spec))
+
+

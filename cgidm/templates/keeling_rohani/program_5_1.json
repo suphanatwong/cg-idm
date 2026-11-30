@@ -1,0 +1,66 @@
+{
+  "name": "KR_5_1",
+  "program": "5.1",
+  "title": "SIR model with sinusoidal forcing",
+  "chapter": "5. Temporally forced models",
+  "kind": "ode",
+  "description": "SIR with births/deaths and seasonal transmission beta(t) = beta_0*(1 + beta_1*sin(omega*t)).",
+  "tags": [
+    "SIR",
+    "vital_dynamics",
+    "seasonal_forcing"
+  ],
+  "features": {
+    "formalism": "ode",
+    "forcing": [
+      "seasonal"
+    ],
+    "demography": "births_deaths"
+  },
+  "roles": {
+    "S": "susceptible",
+    "I": "infectious",
+    "R": "recovered"
+  },
+  "accepts_modifiers": [],
+  "constraints": [
+    "beta_1 <= 1",
+    "S(0) + I(0) <= 1"
+  ],
+  "references": [
+    {
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 5.1: SIR model with sinusoidal forcing.",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter5/program_5_1/"
+    },
+    {
+      "citation": "Program 5.1 Python code (book website).",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter5/program_5_1/program_5_1.py"
+    }
+  ],
+  "compartments": [
+    "S",
+    "I",
+    "R"
+  ],
+  "parameters": {
+    "beta_0": "mean transmission rate",
+    "beta_1": "amplitude of seasonal forcing",
+    "gamma": "recovery rate",
+    "mu": "per-capita death rate (= birth rate)",
+    "omega": "forcing frequency (2*pi/365: annual)"
+  },
+  "ode": {
+    "dS": "mu - beta_0*(1 + beta_1*sin(omega*t))*S*I - mu*S",
+    "dI": "beta_0*(1 + beta_1*sin(omega*t))*S*I - mu*I - gamma*I",
+    "dR": "gamma*I - mu*R"
+  },
+  "defaults": {
+    "beta_0": 1.3076923076923077,
+    "beta_1": 0.1,
+    "gamma": 0.07692307692307693,
+    "mu": 5.479452054794521e-05,
+    "omega": "2*pi/365"
+  },
+  "notes": [],
+  "verify_skip": []
+}

@@ -1,0 +1,53 @@
+{
+  "name": "KR_7_5",
+  "program": "7.5",
+  "title": "Individual-based SIR model",
+  "chapter": "7. Spatial models",
+  "kind": "individual_based",
+  "description": "Spatially explicit individual-based SIR: N hosts placed at random in a square; force of infection on i sums over infectious j with power-law kernel K(d) = d^-alpha.",
+  "tags": [
+    "SIR",
+    "spatial",
+    "stochastic",
+    "individual_based"
+  ],
+  "features": {
+    "formalism": "individual_based",
+    "population_structure": "spatial"
+  },
+  "roles": {
+    "S": "susceptible",
+    "I": "infectious",
+    "R": "recovered"
+  },
+  "accepts_modifiers": [],
+  "constraints": [],
+  "references": [
+    {
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 7.5: Individual-based SIR model.",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter7/program_7_5/"
+    },
+    {
+      "citation": "Program 7.5 MATLAB code (book website).",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter7/program_7_5/Program_7_5.m"
+    }
+  ],
+  "compartments": [
+    "S",
+    "I",
+    "R"
+  ],
+  "parameters": {
+    "beta": "transmission rate (scales the kernel)",
+    "alpha": "kernel power-law exponent",
+    "gamma": "recovery rate",
+    "N": "population size",
+    "Size": "side of the square (km)"
+  },
+  "ode": null,
+  "defaults": {},
+  "notes": [
+    "Not an ODE system; no `ode`."
+  ],
+  "verify_skip": []
+}

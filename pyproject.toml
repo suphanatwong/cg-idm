@@ -12,4 +12,4 @@ dev = ["pytest"]
 packages = ["cgidm", "cgidm.adapters"]
 
 [tool.setuptools.package-data]
-cgidm = ["templates/*.json"]
+cgidm = ["templates/*/*.json"]

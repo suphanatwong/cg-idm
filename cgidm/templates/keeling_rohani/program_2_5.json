@@ -1,0 +1,63 @@
+{
+  "name": "KR_2_5",
+  "program": "2.5",
+  "title": "The SIS model",
+  "chapter": "2. Introduction to simple epidemic models",
+  "kind": "ode",
+  "description": "No immunity: recovered individuals return straight to S. No births or deaths.",
+  "tags": [
+    "SIS"
+  ],
+  "features": {
+    "formalism": "ode",
+    "infection_outcome": "SIS"
+  },
+  "roles": {
+    "S": "susceptible",
+    "I": "infectious"
+  },
+  "accepts_modifiers": [],
+  "equivalent_to": {
+    "template": "basic/sis",
+    "modifiers": [],
+    "symbols": {
+      "c": "beta",
+      "rho": "1",
+      "nu": "gamma",
+      "N": "1"
+    }
+  },
+  "constraints": [
+    "I(0) <= 1"
+  ],
+  "references": [
+    {
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 2.5: The SIS model.",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter2/program_2_5/"
+    },
+    {
+      "citation": "Program 2.5 Python code (book website).",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter2/program_2_5/Program_2_5.py"
+    }
+  ],
+  "compartments": [
+    "S",
+    "I"
+  ],
+  "parameters": {
+    "beta": "transmission rate",
+    "gamma": "recovery rate (1/gamma = infectious period)"
+  },
+  "ode": {
+    "dS": "-beta*S*I + gamma*I",
+    "dI": "beta*S*I - gamma*I"
+  },
+  "defaults": {
+    "beta": 1.4247,
+    "gamma": 0.14286
+  },
+  "notes": [
+    "The page notes S = 1 - I, so the S equation is redundant."
+  ],
+  "verify_skip": []
+}

@@ -1,5 +1,0 @@
-{"name": "SEIR", "compartments": ["S","E","I","R"],
- "parameters": {"c": "contact rate", "rho": "transmission probability per contact",
-                "sigma": "rate of progression from exposed to infectious", "nu": "recovery rate"},
- "ode": {"dS": "-c*rho*S*I/N", "dE": "c*rho*S*I/N - sigma*E",
-         "dI": "sigma*E - nu*I", "dR": "nu*I"}}

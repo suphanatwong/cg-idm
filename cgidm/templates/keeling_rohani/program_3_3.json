@@ -1,0 +1,80 @@
+{
+  "name": "KR_3_3",
+  "program": "3.3",
+  "title": "SIR model with children and adults",
+  "chapter": "3. Host heterogeneities",
+  "kind": "ode",
+  "description": "Two age classes, children (C) and adults (A). Children are born at rate f, mature at rate l_C, and the two classes mix through a 2x2 transmission matrix.",
+  "tags": [
+    "SIR",
+    "age_structure",
+    "vital_dynamics"
+  ],
+  "features": {
+    "formalism": "ode",
+    "demography": "births_deaths",
+    "population_structure": "age"
+  },
+  "roles": {
+    "S_C": "susceptible",
+    "I_C": "infectious",
+    "R_C": "recovered",
+    "S_A": "susceptible",
+    "I_A": "infectious",
+    "R_A": "recovered"
+  },
+  "accepts_modifiers": [],
+  "constraints": [],
+  "references": [
+    {
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 3.3: SIR model with children and adults.",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter3/program_3_3/"
+    },
+    {
+      "citation": "Program 3.3 Python code (book website).",
+      "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter3/program_3_3/Program_3_3.py"
+    }
+  ],
+  "compartments": [
+    "S_C",
+    "I_C",
+    "R_C",
+    "S_A",
+    "I_A",
+    "R_A"
+  ],
+  "parameters": {
+    "beta_CC": "transmission rate, child to child",
+    "beta_CA": "to children from adults",
+    "beta_AC": "to adults from children",
+    "beta_AA": "transmission rate, adult to adult",
+    "gamma": "recovery rate",
+    "l_C": "rate children mature into adults",
+    "mu_C": "death rate, children",
+    "mu_A": "death rate, adults",
+    "f": "birth rate into the child class (K&R nu = (l_C + mu_A)*n_C)"
+  },
+  "ode": {
+    "dS_C": "f - (beta_CC*I_C + beta_CA*I_A)*S_C - mu_C*S_C - l_C*S_C",
+    "dI_C": "(beta_CC*I_C + beta_CA*I_A)*S_C - gamma*I_C - mu_C*I_C - l_C*I_C",
+    "dR_C": "gamma*I_C - mu_C*R_C - l_C*R_C",
+    "dS_A": "l_C*S_C - (beta_AC*I_C + beta_AA*I_A)*S_A - mu_A*S_A",
+    "dI_A": "l_C*I_C + (beta_AC*I_C + beta_AA*I_A)*S_A - gamma*I_A - mu_A*I_A",
+    "dR_A": "l_C*R_C + gamma*I_A - mu_A*R_A"
+  },
+  "defaults": {
+    "l_C": 0.066667,
+    "mu_C": 0.0,
+    "mu_A": 0.0166667,
+    "beta_CC": 100,
+    "beta_AC": 10,
+    "beta_CA": 10,
+    "beta_AA": 20,
+    "gamma": 10
+  },
+  "notes": [
+    "As printed, the code's dI_A omits the l_C*I_C maturation inflow, while dS_A includes l_C*S_C. Maturation is added to I_A here, and R_C/R_A are written out, so that flows balance.",
+    "Births renamed nu -> f."
+  ],
+  "verify_skip": []
+}
