@@ -98,9 +98,10 @@ ODE expressions are parsed with SymPy, with every identifier forced to a plain `
 - **Birth/death names:** a parameter counts as a birth or death rate by its name alone, and a
   bare `b` matches. In a host–vector model, a parameter named `b` for the biting rate would be
   zeroed in the conservation check and flagged by the vital-dynamics check.
-- **Intervention check is loose:** it passes if the text contains `int`, `eff`, `vacc` or `pv`
-  anywhere, and the start-time check is a substring match (`100` also matches `1000`). Models
-  that leave out an intervention can still pass.
+- **Intervention check is loose for non-structural interventions:** structural ones are
+  checked by their compartment, but any other intervention passes if the text contains `int`,
+  `eff`, `vacc` or `pv` anywhere (or its `acts_on` parameter exists), and the start-time check
+  is a substring match (`100` also matches `1000`).
 - **Eval scoring:** `eval/run_eval.py` compares compartment and parameter names with the key,
   not the equations. A correct model with different symbols (e.g. `beta` instead of `c*rho`)
   is reported as both missing and extra.
@@ -201,24 +202,185 @@ the mean-field `ode` plus the stochastic `events`; 7.4-7.7 (individual-based, ne
 cellular automaton) and 4.3 (no published code) have no `ode`. Programs 2.1-2.7 are aliases
 of basic templates + modifiers (K&R notation: `beta = c*rho`, `gamma = nu`, `Gamma = nu_c`).
 
-## How the code works
-`generate()` in `cgidm/pipeline.py` runs the whole pipeline:
+## How the system works
+This section follows one request through the code, file by file.
 
-1. `parse_question()` (`parse.py`) sends the question to the LLM with a fixed JSON schema and
-   builds a `ProblemSpec`. This step is skipped when `spec=` is passed.
-2. `select_for()` turns the spec into facets (`catalog.spec_features`) and runs
-   `catalog.select`; `catalog.build` applies the chosen modifiers.
-3. If the built template has no gaps and passes verification, it is returned as is: no LLM
-   call (`compose=None`, the default; `True` always composes, `False` never does). Otherwise
-   the compose prompt (`_COMPOSE`) gives the LLM the spec, the template's structure and the
-   remaining gaps, and asks for a `ModelSpec`.
-4. `verify()` (`verify.py`) runs every check and returns a list of issue strings.
-5. While issues remain (at most `max_repairs` times), the repair prompt (`_REPAIR`) sends the
-   model and its issues back to the LLM, and the result is verified again.
+```
+ question text ─► parse.py ─► ProblemSpec ─► catalog.spec_features ─► facets
+                  (llm.py)                    catalog.spec_args     ─► modifier args
+                                                      │
+                     ontology.py (vocabulary) ──► catalog.select ◄── templates/*/*.json
+                     modifiers.py (operators) ──►     │                 (model cards)
+                                                      ▼
+                                       Selection {template, modifiers, gaps}
+                                                      │
+                                              catalog.build ── modifiers.apply_modifier
+                                                      │          modifiers.tidy
+                                                      ▼
+                                          built template (ModelSpec-shaped dict)
+                                                      │
+                         no gaps and verifies? ──yes──┼──────────────► ModelSpec
+                                   │ no                                   │
+                                   ▼                                      │
+                     pipeline._COMPOSE ─► llm.chat_json ─► ModelSpec      │
+                                                      │                   │
+                                                      ▼                   │
+                                   verify.py ─► issues ─► pipeline._REPAIR (≤ 2 rounds)
+                                                      │
+                                                      ▼
+                          (model, spec, remaining issues)
+                                 │                         │
+                    eval/run_eval.py (compare to key)   adapters/idm_adapter.py (idm format)
+```
 
-It returns `(model, spec, remaining_issues)`. All LLM calls go through `chat_json()` in
-`llm.py`, which calls Ollama in JSON mode at temperature 0. It strips `<think>…</think>` blocks
-and parses the first `{…}` in the reply.
+### The data passed between steps
+| Object | Defined in | What it holds |
+|---|---|---|
+| `ProblemSpec` | `schema.py` | What the problem needs structurally: disease, transmission route, hosts, latent period, recovery type, waning, carrier, births/deaths, disease mortality, scaling, population structure, groups, strains, forcing, imports, formalism, outcomes, required compartments, interventions, assumptions |
+| `Intervention` | `schema.py` | One intervention: `name`, `kind` (vaccination, treatment, ... or `""` for parameter-only), `targets` (groups), `acts_on` (parameter), `form`, `start` |
+| facets | `ontology.py` | A dict `{facet: value}` in the controlled vocabulary, e.g. `{"latent_period": True, "demography": "births_deaths", ...}`; every facet is always present (defaults filled by `normalize`) |
+| model card | `templates/<source>/*.json` | One template: `features`, `roles`, `groups`, `accepts_modifiers`, optional `equivalent_to`, `description`, `references`, and the structure (`compartments`, `parameters`, `ode`) |
+| `Selection` | `catalog.py` | The chosen `template` id, the `modifiers` to apply in order, their `args`, the `cost`, the remaining `gaps` and the next-best `alternatives` |
+| `ModelSpec` | `schema.py` | The output: `compartments`, `parameters` `{symbol: description}`, `ode` `{"dX": "expr"}`, `template` (how it was built), `notes` |
+
+### Step by step
+**0. Entry points.** `pipeline.generate(question, spec=None, max_repairs=2, compose=None)` runs
+everything. It is called by `eval/run_eval.py` (one call per eval case) and by
+`adapters/idm_adapter.modal_structure_agent` (inside the idm pipeline). Passing `spec=` skips
+step 1.
+
+**1. Parse — `parse.py` → `ProblemSpec`.** `parse_question()` fills the JSON schema in
+`_PROMPT` with the question and sends it through `llm.chat_json()`. `llm.py` posts to Ollama's
+`/api/chat` in JSON mode at temperature 0 (model `CGIDM_MODEL`, default `qwen3:8b`), removes
+`<think>…</think>` blocks and parses the first `{…}` in the reply. The dict becomes a
+`ProblemSpec` via `ProblemSpec.from_dict()`, which also turns each intervention dict into an
+`Intervention`. This is the only step that reads free text; everything after it works on the
+structured spec. (In idm, `idm_adapter.spec_from_idm_state()` builds the spec instead, mostly
+from idm's structured fields; see [idm integration](#idm-integration).)
+
+**2. Spec → facets — `catalog.spec_features()` and `catalog.spec_args()`.** The spec is
+translated into the vocabulary that templates use:
+- `recovery` + `waning_immunity` → `infection_outcome` (`none` → SI, `susceptible` → SIS,
+  immune → SIR, immune + waning → SIRS);
+- `transmission == "vector"` or more than one host → `transmission_route = "vector"`;
+- `vital_dynamics` → `demography = "births_deaths"`;
+- two or more `groups` → `population_structure = "risk_groups"`;
+- intervention `kind`s → the `interventions` set; `outcomes` → the `outcomes` set (a `death`
+  outcome also sets `disease_mortality`);
+- the rest map one to one. `ontology.normalize()` fills defaults and rejects values outside
+  the vocabulary.
+
+`spec_args()` collects what some modifiers need: the groups to stratify by and, per
+intervention kind, the groups it targets (`[]` = everyone).
+
+**3. Select — `catalog.select()` → `Selection`.**
+1. `catalog._load()` reads every `templates/*/*.json` once (cached), gives each an id
+   (`basic/seir`, `keeling_rohani/program_8_1`) and normalizes its `features`.
+   `candidates()` keeps cards that have `ode` and are not aliases (`equivalent_to`).
+2. For each candidate, `_plan()` walks `modifiers.MODIFIERS` in order and adds a modifier
+   when the card accepts it (`accepts_modifiers`), its `requires` hold on the current
+   features (`modifiers.applicable`), and its `effects` are wanted by the spec and not
+   already present (`modifiers.wanted`). The planned features are updated with
+   `modifiers.effect_applied` after each one, so a later modifier sees earlier effects.
+3. `ontology.differences()` compares the planned features with the spec's facets; the cost
+   is the sum of the weights of the facets that still differ (set facets: weight × number of
+   values that differ). If the spec names groups and a card is already stratified into fixed
+   groups of its own, that card is charged the `population_structure` weight.
+4. Candidates are ranked by (cost, number of modifiers, id). The best one becomes the
+   `Selection`; its remaining differences are the `gaps`, the next three are `alternatives`.
+
+**4. Build — `catalog.build()` → built template.** Loads a copy of the chosen card and calls
+`modifiers.apply_modifier()` for each planned modifier, in order. Each call:
+- runs the modifier function (`stratify`, `add_vaccination`, `add_treatment`, `add_vital`, …)
+  with its args. These edit the ODEs with SymPy and find compartments by `roles`/`groups`,
+  never by name: an *infection term* of a susceptible-like class is a negative term that
+  contains an infectious class, and its destination is the compartment where the same term
+  is positive; the *natural exits* of a class are the flows into non-intervention classes
+  (`_natural_inflows_from`). New compartments get a role and group;
+- updates the card's `features` with the modifier's `effects`, appends its `description` and
+  `references`, and records it in `modifiers`.
+
+If any of stratify / vaccination / prophylaxis / treatment / quarantine ran,
+`modifiers.tidy()` rewrites infection flows into a readable grouped form and asserts each
+rewritten ODE is identical to the original. Finally, if a card declares
+`equivalent_to` this exact template + modifiers (e.g. K&R 2.6 = `basic/seir` + `vital`), its
+references are attached and its id is listed in `equivalent_published`.
+
+**5. Compose — `pipeline.generate()`.** The built template is first turned into a
+`ModelSpec` and verified. If the selection has no gaps and verification passes, it is
+returned as is: no LLM call (`compose=None`; `compose=False` never calls the LLM,
+`compose=True` always does). Otherwise `_COMPOSE` is filled with the spec, the template
+(`_for_prompt()` keeps name, description, compartments, parameters, ODEs, events and notes)
+and the gaps as explicit instructions (`_gaps_text()`, e.g.
+`- interventions: SPEC needs ['newborn_vaccination'], template has []`). The LLM's JSON
+becomes the `ModelSpec`; `model.template` records `template+modifier+...`.
+
+**6. Verify — `verify.py` → list of issues.** `verify(model, spec)` runs, in order:
+`check_ode_coverage` (one ODE per compartment), `check_symbols` (every symbol declared, every
+parameter used), `check_conservation` (ODEs sum to 0 once births, deaths, disease deaths and
+imports are zeroed), `check_vital`, `check_interventions` and `check_required_compartments`
+(see [Verifier checks](#verifier-checks-cgidmverifypy)). Expressions are parsed by
+`parse_expr()`, which makes every identifier a plain SymPy `Symbol` (so `S`, `I`, `E`, `N`
+are not SymPy built-ins); the modifiers and the adapter use the same parser.
+
+**7. Repair — `pipeline.generate()`.** While issues remain, up to `max_repairs` times,
+`_REPAIR` sends the model and the issue list to the LLM, which must fix only those issues;
+the result is verified again.
+
+**8. Output.** `generate()` returns `(model, spec, remaining_issues)`.
+- `eval/run_eval.py` writes them with a name-level comparison against the case's `key.json`
+  to `eval/results/<timestamp>/<case>.json`.
+- `idm_adapter.to_idm_structure()` converts them to idm's `model_structure`: compartment names
+  from roles, flows from `derive_flows()` (a term of dX containing X that appears negated in
+  dY is part of flow X → Y; leftovers are births/deaths/imports), intervention mapping,
+  initial conditions.
+
+### Worked example: `eval/cases/ex2_measles_vacc`
+Question: *"Conduct a compartmental model of measles with births and deaths. Assume the vaccine
+is 100% effective …, there is no waning immunity, and vaccination occurs prior to entry into
+the simulated population."*
+
+1. **Parse** → `ProblemSpec(disease="measles", latent_period=True, vital_dynamics=True,
+   interventions=[Intervention("vaccination", acts_on="f", kind="newborn_vaccination")], ...)`
+   (this is `expected_spec.json`).
+2. **Facets** (non-default only) → `{"latent_period": True, "demography": "births_deaths",
+   "interventions": ["newborn_vaccination"]}`.
+3. **Select** → `basic/seir` + `["vital"]`, cost 2, one gap:
+   `interventions: SPEC needs ['newborn_vaccination'], template has []`. Alternatives:
+   `keeling_rohani/program_8_1` (cost 3: has the vaccination but no latent period),
+   `keeling_rohani/program_3_5` (4), `basic/seicr` + vital (5).
+4. **Build** → `SEIR+vital`:
+   ```
+   dS = f*N - c*rho*S*I/N - mu*S
+   dE = c*rho*S*I/N - sigma*E - mu*E
+   dI = sigma*E - nu*I - mu*I
+   dR = nu*I - mu*R
+   ```
+   `equivalent_published = ["keeling_rohani/program_2_6"]`, so K&R Program 2.6 is cited.
+5. **Compose**: there is a gap, so the LLM is called with this template and the instruction
+   to add newborn vaccination (e.g. a fraction `pv` of births entering R).
+6. **Verify / repair** until clean or two repair rounds are used.
+
+With idm's prison fixture (`tests/fixtures/idm_state_prison_flu.json`) the same path selects
+`basic/seir` + `stratify, vaccination, treatment, quarantine, hospitalization, death` with no
+gaps, so step 5 is skipped and the 23-compartment model is produced without any LLM call.
+
+### What each file does
+| File | Role | Main functions | Used by |
+|---|---|---|---|
+| `cgidm/schema.py` | data contracts | `ProblemSpec`, `Intervention`, `ModelSpec` (`from_dict`, `to_dict`) | everything |
+| `cgidm/llm.py` | Ollama client | `chat`, `chat_json` | `parse.py`, `pipeline.py` |
+| `cgidm/parse.py` | question → spec (LLM) | `parse_question` | `pipeline.generate`, `idm_adapter` |
+| `cgidm/ontology.py` | vocabulary | `FACETS` (values, default, weight), `ROLES`, `normalize`, `differences` | `catalog.py`, `scripts/` |
+| `cgidm/templates/<source>/*.json` | model cards | `basic/` (11 generic structures), `keeling_rohani/` (38 programs) | `catalog._load` |
+| `cgidm/modifiers.py` | deterministic operators | `MODIFIERS` (registry, order = application order), `stratify`, `add_vaccination`, `add_prophylaxis`, `add_treatment`, `add_quarantine`, `add_hospitalization`, `add_death_outcome`, `add_imports`, `add_vital`, `add_disease_mortality`, `set_density_dependent`, `tidy`, `apply_modifier`, `applicable`, `wanted` | `catalog.py` |
+| `cgidm/catalog.py` | load, translate, select, build | `load_catalog`, `candidates`, `spec_features`, `spec_args`, `select`, `build`, `Selection` | `pipeline.py`, `idm_adapter`, tests |
+| `cgidm/pipeline.py` | orchestration + prompts | `generate`, `select_for`, `build_template`, `_COMPOSE`, `_REPAIR` | `eval/run_eval.py`, `idm_adapter` |
+| `cgidm/verify.py` | structural checks | `verify`, `check_*`, `parse_expr` | `pipeline.py`, `modifiers.py`, `idm_adapter`, tests |
+| `cgidm/adapters/idm_adapter.py` | idm ↔ cg-idm | `spec_from_idm_state`, `problem_structure_agent`, `modal_structure_agent`, `to_idm_structure`, `derive_flows` | idm (`graph.py`) |
+| `scripts/build_keeling_rohani.py` | build-time only | writes `templates/keeling_rohani/*.json` from transcribed equations, tags → facets, roles, `equivalent_to` | run by hand |
+| `eval/run_eval.py` | evaluation | runs `generate` per case, compares with `key.json` | run by hand |
+| `tests/` | checks without an LLM | `test_verify.py` (verifier), `test_catalog.py` (cards, aliases, selection, modifiers), `test_idm_adapter.py` (adapter on a fixture) | `pytest` |
 
 ## idm integration
 `cgidm/adapters/idm_adapter.py` connects cg-idm to the idm LangGraph pipeline without changing
@@ -269,18 +431,3 @@ Compartment and parameter names follow idm's conventions (`V_<group>`, `P_<group
 `quarantine_effectiveness`); transmission keeps the template notation `c*rho` (idm's `beta`).
 `tests/test_idm_adapter.py` runs both agents on `tests/fixtures/idm_state_prison_flu.json`
 without an LLM.
-
-## Layout
-- `cgidm/schema.py`    `ProblemSpec`, `Intervention`, `ModelSpec`
-- `cgidm/llm.py`       Ollama client (`chat`, `chat_json`; strips `<think>` blocks)
-- `cgidm/parse.py`     question text → `ProblemSpec`; idm state → `ProblemSpec`
-- `cgidm/ontology.py`  template vocabulary: facets, weights, compartment roles
-- `cgidm/templates/`   model cards: `basic/` and `keeling_rohani/` (built by `scripts/build_keeling_rohani.py`)
-- `cgidm/modifiers.py` operators that add a feature to a template (births/deaths, disease mortality, density dependence)
-- `cgidm/catalog.py`   loading, spec → facets, selection, building
-- `cgidm/verify.py`    structural checks
-- `cgidm/pipeline.py`  `generate(question, spec=None, max_repairs=2) -> (ModelSpec, ProblemSpec, issues)`
-- `cgidm/adapters/idm_adapter.py`  idm drop-in
-- `eval/run_eval.py`   evaluation runner
-- `eval/cases/<case>/` `question.md`, `expected_spec.json`, `key.json`
-- `tests/`             verifier, catalogue and idm-adapter tests
