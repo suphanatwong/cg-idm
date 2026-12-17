@@ -22,7 +22,10 @@
     "burning": "infectious"
   },
   "accepts_modifiers": [],
-  "constraints": [],
+  "constraints": [
+    "All parameters must be positive."
+  ],
+  "units": "days",
   "references": [
     {
       "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 7.4: Forest fire model.",
@@ -39,13 +42,35 @@
     "burning"
   ],
   "parameters": {
-    "tau": "transmission rate between neighbouring sites",
-    "gamma": "burning-out rate",
-    "nu": "tree regrowth rate (birth or waning immunity)",
-    "epsilon": "lightning (import) rate into tree sites",
-    "N": "lattice side length"
+    "tau": "is the transmission rate between neighbouring sites",
+    "gamma": "is called the removal or recovery rate",
+    "nu": "is the birth rate, or the rate at which immunity wanes",
+    "epsilon": "is the import rate into susceptible sites",
+    "N": "is the size of the lattice, such that there are N × N subpopulations arranged in a 2D grid"
   },
   "ode": null,
+  "parameter_table": [
+    {
+      "symbol": "N",
+      "description": "is the size of the lattice, such that there are N × N subpopulations arranged in a 2D grid"
+    },
+    {
+      "symbol": "τ",
+      "description": "is the transmission rate between neighbouring sites"
+    },
+    {
+      "symbol": "γ",
+      "description": "is called the removal or recovery rate"
+    },
+    {
+      "symbol": "ν",
+      "description": "is the birth rate, or the rate at which immunity wanes"
+    },
+    {
+      "symbol": "ε",
+      "description": "is the import rate into susceptible sites"
+    }
+  ],
   "defaults": {},
   "notes": [
     "Not an ODE system; no `ode`."

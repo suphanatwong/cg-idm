@@ -21,7 +21,10 @@
     "Z": "recovered"
   },
   "accepts_modifiers": [],
-  "constraints": [],
+  "constraints": [
+    "All parameters must be positive. Remember, X, Y and N all refer to numbers.A time step δt also has to be defined and this sets both the integration step and scales the noise term ξ."
+  ],
+  "units": "days",
   "references": [
     {
       "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 6.2: SIR model with scaled additive noise.",
@@ -38,15 +41,54 @@
     "Z"
   ],
   "parameters": {
-    "beta": "transmission rate",
-    "gamma": "recovery rate",
-    "mu": "per-capita death rate (births mu*N keep N constant)"
+    "nu": "is the birth rate, which is assumed to be constant and equal to μN; therefore preventing extinction of the host population",
+    "beta": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission",
+    "mu": "is the per capita death rate",
+    "gamma": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
   },
   "ode": {
-    "dX": "mu*N - beta*X*Y/N - mu*X",
+    "dX": "nu*N - beta*X*Y/N - mu*X",
     "dY": "beta*X*Y/N - gamma*Y - mu*Y",
     "dZ": "gamma*Y - mu*Z"
   },
+  "parameter_table": [
+    {
+      "symbol": "β",
+      "description": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+      "symbol": "ξ_i",
+      "description": "a set of six noise terms which are generated as a function of the time step"
+    },
+    {
+      "symbol": "γ",
+      "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+      "symbol": "μ",
+      "description": "is the per capita death rate"
+    },
+    {
+      "symbol": "νN",
+      "description": "is the birth rate, which is assumed to be constant and equal to μN; therefore preventing extinction of the host population"
+    },
+    {
+      "symbol": "X(0)",
+      "description": "is the initial number or density of susceptible individuals"
+    },
+    {
+      "symbol": "Y(0)",
+      "description": "is the initial number or density of infectious individuals"
+    },
+    {
+      "symbol": "N",
+      "description": "is the population size -- assumed to be constant"
+    }
+  ],
+  "nonconserved": [
+    "nu",
+    "mu"
+  ],
   "events": [
     {
       "event": "infection",
@@ -55,7 +97,7 @@
         "X": -1,
         "Y": 1
       },
-      "note": "plus sqrt(rate)*xi_k(t) noise"
+      "note": "plus sqrt(rate)*xi_k noise"
     },
     {
       "event": "recovery",
@@ -64,50 +106,51 @@
         "Y": -1,
         "Z": 1
       },
-      "note": "plus sqrt(rate)*xi_k(t) noise"
+      "note": "plus sqrt(rate)*xi_k noise"
     },
     {
       "event": "birth",
-      "rate": "mu*N",
+      "rate": "nu*N",
       "change": {
         "X": 1
       },
-      "note": "plus sqrt(rate)*xi_k(t) noise"
+      "note": "plus sqrt(rate)*xi_k noise"
     },
     {
-      "event": "death of susceptible",
+      "event": "death susceptible",
       "rate": "mu*X",
       "change": {
         "X": -1
       },
-      "note": "plus sqrt(rate)*xi_k(t) noise"
+      "note": "plus sqrt(rate)*xi_k noise"
     },
     {
-      "event": "death of infectious",
+      "event": "death infected",
       "rate": "mu*Y",
       "change": {
         "Y": -1
       },
-      "note": "plus sqrt(rate)*xi_k(t) noise"
+      "note": "plus sqrt(rate)*xi_k noise"
     },
     {
-      "event": "death of recovered",
+      "event": "death recovered",
       "rate": "mu*Z",
       "change": {
         "Z": -1
       },
-      "note": "plus sqrt(rate)*xi_k(t) noise"
+      "note": "plus sqrt(rate)*xi_k noise"
     }
   ],
   "defaults": {
     "beta": 1.0,
     "gamma": 0.1,
     "mu": 5.479452054794521e-05,
+    "nu": 5.479452054794521e-05,
     "N": 1000000.0
   },
   "notes": [
     "`ode` is the mean-field (deterministic) version; the program simulates the `events` stochastically.",
-    "The code's dX subtracts mu*Y (a typo for mu*X)."
+    "The code's dX subtracts mu*Y (a typo for mu*X, as on the page)."
   ],
   "verify_skip": []
 }

@@ -1,7 +1,7 @@
 {
   "name": "KR_6_5",
   "program": "6.5",
-  "title": "SIR model with tau-leap method",
+  "title": "SIR model with tau leap method",
   "chapter": "6. Stochastic dynamics",
   "kind": "stochastic_event",
   "description": "As Program 6.4, but each fixed step tau draws a Poisson number of every event (Gillespie 2001 tau-leap).",
@@ -22,11 +22,12 @@
   },
   "accepts_modifiers": [],
   "constraints": [
-    "tau must be specified"
+    "All parameters must be positive. Remember, X, Y, Z and N all refer to integer numbers.In addition we need to specify a time-step τ."
   ],
+  "units": "days",
   "references": [
     {
-      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 6.5: SIR model with tau-leap method.",
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 6.5: SIR model with tau leap method.",
       "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter6/program_6_5/"
     },
     {
@@ -40,15 +41,46 @@
     "Z"
   ],
   "parameters": {
-    "beta": "transmission rate",
-    "gamma": "recovery rate",
-    "mu": "per-capita death rate (births mu*N keep N constant)"
+    "mu": "is the per capita death rate",
+    "beta": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission",
+    "gamma": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period",
+    "N": "is the population size -- assumed to be constant. We assume Z(0)=N-X(0)-Y(0)"
   },
   "ode": {
     "dX": "mu*N - beta*X*Y/N - mu*X",
     "dY": "beta*X*Y/N - gamma*Y - mu*Y",
     "dZ": "gamma*Y - mu*Z"
   },
+  "parameter_table": [
+    {
+      "symbol": "β",
+      "description": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+      "symbol": "γ",
+      "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+      "symbol": "μ",
+      "description": "is the per capita death rate"
+    },
+    {
+      "symbol": "τ",
+      "description": "is the time-step that is taken each time, which can potentially contain multiple Poisson distributed events"
+    },
+    {
+      "symbol": "X(0)",
+      "description": "is the initial number or density of susceptible individuals"
+    },
+    {
+      "symbol": "Y(0)",
+      "description": "is the initial number or density of infectious individuals"
+    },
+    {
+      "symbol": "N",
+      "description": "is the population size -- assumed to be constant. We assume Z(0)=N-X(0)-Y(0)"
+    }
+  ],
   "events": [
     {
       "event": "infection",
@@ -56,7 +88,8 @@
       "change": {
         "X": -1,
         "Y": 1
-      }
+      },
+      "note": "Poisson(tau*rate) events per step"
     },
     {
       "event": "recovery",
@@ -64,35 +97,40 @@
       "change": {
         "Y": -1,
         "Z": 1
-      }
+      },
+      "note": "Poisson(tau*rate) events per step"
     },
     {
       "event": "birth",
       "rate": "mu*N",
       "change": {
         "X": 1
-      }
+      },
+      "note": "Poisson(tau*rate) events per step"
     },
     {
-      "event": "death of susceptible",
+      "event": "death susceptible",
       "rate": "mu*X",
       "change": {
         "X": -1
-      }
+      },
+      "note": "Poisson(tau*rate) events per step"
     },
     {
-      "event": "death of infectious",
+      "event": "death infected",
       "rate": "mu*Y",
       "change": {
         "Y": -1
-      }
+      },
+      "note": "Poisson(tau*rate) events per step"
     },
     {
-      "event": "death of recovered",
+      "event": "death recovered",
       "rate": "mu*Z",
       "change": {
         "Z": -1
-      }
+      },
+      "note": "Poisson(tau*rate) events per step"
     }
   ],
   "defaults": {
@@ -103,7 +141,8 @@
     "tau": 1.0
   },
   "notes": [
-    "`ode` is the mean-field (deterministic) version; the program simulates the `events` stochastically."
+    "`ode` is the mean-field (deterministic) version; the program simulates the `events` stochastically.",
+    "The page's dY prints beta*X*Y without /N; the page's dX, its event table and the code use beta*X*Y/N, which is used here."
   ],
   "verify_skip": []
 }

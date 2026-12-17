@@ -50,6 +50,7 @@ STRUCTURAL GAPS between TEMPLATE and SPEC (change the template to close each one
 {gaps}
 """
 
+#repair prompt: only fix the listed issues, keep everything else the same
 _REPAIR = """The model below failed verification. Fix ONLY the listed issues; keep everything else.
 Return the same JSON shape.
 

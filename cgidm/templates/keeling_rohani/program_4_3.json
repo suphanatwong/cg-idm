@@ -4,17 +4,19 @@
   "title": "Full partial immunity model",
   "chapter": "4. Multi-pathogen / multi-host models",
   "kind": "ode",
-  "description": "Two-strain SEIR-type model with convalescence, co-infection, temporary and permanent cross-immunity and differential mortality (book section 4.1.5).",
+  "description": "Two-strain SEIR-type model with a convalescent class C_i, co-infection (phi_i), temporary (xi_i) and permanent (alpha_i) immuno-suppression/cross-immunity, and infection-induced mortality (rho_i, psi_i). epsilon_i is everyone exposed to strain i whatever their history, lam_i the force of infection of strain i (book section 4.1.5).",
   "tags": [
     "SEIR",
     "multi_strain",
     "partial_immunity",
-    "disease_mortality"
+    "disease_mortality",
+    "vital_dynamics"
   ],
   "features": {
     "formalism": "ode",
     "latent_period": true,
     "disease_mortality": true,
+    "demography": "births_deaths",
     "strains": "multi"
   },
   "roles": {
@@ -23,17 +25,21 @@
     "E_2": "exposed",
     "I_1": "infectious",
     "I_2": "infectious",
-    "C_1": "carrier",
-    "C_2": "carrier",
+    "C_1": "convalescent",
+    "C_2": "convalescent",
     "R_1": "recovered",
     "R_2": "recovered",
-    "R_12": "recovered"
+    "R_12": "recovered",
+    "epsilon_1": "status",
+    "epsilon_2": "status",
+    "lam_1": "force_of_infection",
+    "lam_2": "force_of_infection"
   },
   "accepts_modifiers": [],
   "constraints": [
-    "rho_i, phi_i, psi_i in [0, 1]",
-    "N = 1"
+    "All parameters must be positive, ρ_i, φ_i and ψ_i are probabilities and should therefore be between zero and one."
   ],
+  "units": "days",
   "references": [
     {
       "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 4.3: Full partial immunity model.",
@@ -50,25 +56,144 @@
     "C_2",
     "R_1",
     "R_2",
-    "R_12"
+    "R_12",
+    "epsilon_1",
+    "epsilon_2",
+    "lam_1",
+    "lam_2"
   ],
   "parameters": {
-    "beta_i": "transmission rate, strain i",
-    "sigma_i": "rate from E to I",
-    "gamma_i": "recovery rate",
-    "delta_i": "rate leaving the convalescent class",
-    "nu": "per-capita birth rate",
-    "mu": "per-capita death rate",
-    "rho_i": "probability of infection-induced mortality",
-    "phi_i": "co-infection probability",
-    "xi_i": "temporary immuno-suppression / cross-immunity",
-    "alpha_i": "permanent immuno-suppression / cross-immunity",
-    "psi_i": "differential infection-induced mortality"
+    "nu": "is the per captia birth rate",
+    "mu": "is the per capita death rate",
+    "phi_2": "is the co-infection probability (this parameter: φ_2)",
+    "sigma_1": "is the rate at which individual move from the exposed to infectious class (this parameter: σ_1)",
+    "phi_1": "is the co-infection probability (this parameter: φ_1)",
+    "sigma_2": "is the rate at which individual move from the exposed to infectious class (this parameter: σ_2)",
+    "gamma_1": "is the recovery rate for strain i (this parameter: γ_1)",
+    "gamma_2": "is the recovery rate for strain i (this parameter: γ_2)",
+    "xi_2": "is the temporary immuno-suppression/cross-immunity (this parameter: ξ_2)",
+    "delta_1": "is the rate at which individuals leave the quarantine class (this parameter: δ_1)",
+    "xi_1": "is the temporary immuno-suppression/cross-immunity (this parameter: ξ_1)",
+    "delta_2": "is the rate at which individuals leave the quarantine class (this parameter: δ_2)",
+    "rho_1": "is the probability of infection-induced mortality (this parameter: ρ_1)",
+    "alpha_2": "is the permanent immuno-suppression/cross-immunity (this parameter: α_2)",
+    "rho_2": "is the probability of infection-induced mortality (this parameter: ρ_2)",
+    "alpha_1": "is the permanent immuno-suppression/cross-immunity (this parameter: α_1)",
+    "psi_2": "is the differential infection-induced mortality (this parameter: ψ_2)",
+    "psi_1": "is the differential infection-induced mortality (this parameter: ψ_1)",
+    "beta_1": "is the basic transmission rate for strain i (this parameter: β_1)",
+    "beta_2": "is the basic transmission rate for strain i (this parameter: β_2)",
+    "N": "is the population size, set equal to 1"
   },
-  "ode": null,
+  "ode": {
+    "dS": "nu*N - (lam_1 + lam_2)*S - mu*S",
+    "dE_1": "lam_1*S - phi_2*lam_2*E_1 - (sigma_1 + mu)*E_1",
+    "dE_2": "lam_2*S - phi_1*lam_1*E_2 - (sigma_2 + mu)*E_2",
+    "dI_1": "sigma_1*E_1 - phi_2*lam_2*I_1 - (gamma_1 + mu)*I_1",
+    "dI_2": "sigma_2*E_2 - phi_1*lam_1*I_2 - (gamma_2 + mu)*I_2",
+    "dC_1": "gamma_1*I_1 - xi_2*phi_2*lam_2*C_1 - (delta_1 + mu)*C_1",
+    "dC_2": "gamma_2*I_2 - xi_1*phi_1*lam_1*C_2 - (delta_2 + mu)*C_2",
+    "dR_1": "(1 - rho_1)*delta_1*C_1 - alpha_2*lam_2*R_1 - mu*R_1",
+    "dR_2": "(1 - rho_2)*delta_2*C_2 - alpha_1*lam_1*R_2 - mu*R_2",
+    "dR_12": "(1 - rho_1)*(1 - rho_2)*(lam_2*(phi_2*E_1 + phi_2*I_1 + xi_2*phi_2*C_1) + lam_1*(phi_1*E_2 + phi_1*I_2 + xi_1*phi_1*C_2)) + (1 - psi_2*rho_2)*alpha_2*lam_2*R_1 + (1 - psi_1*rho_1)*alpha_1*lam_1*R_2 - mu*R_12",
+    "depsilon_1": "lam_1*S + phi_1*lam_1*E_2 + phi_1*lam_1*I_2 + xi_1*phi_1*lam_1*C_2 + alpha_1*lam_1*R_2 - (sigma_1 + mu)*epsilon_1",
+    "depsilon_2": "lam_2*S + phi_2*lam_2*E_1 + phi_2*lam_2*I_1 + xi_2*phi_2*lam_2*C_1 + alpha_2*lam_2*R_1 - (sigma_2 + mu)*epsilon_2",
+    "dlam_1": "beta_1*sigma_1*epsilon_1 - (gamma_1 + mu)*lam_1",
+    "dlam_2": "beta_2*sigma_2*epsilon_2 - (gamma_2 + mu)*lam_2"
+  },
+  "parameter_table": [
+    {
+      "symbol": "β_i",
+      "description": "is the basic transmission rate for strain i"
+    },
+    {
+      "symbol": "σ_i",
+      "description": "is the rate at which individual move from the exposed to infectious class"
+    },
+    {
+      "symbol": "γ_i",
+      "description": "is the recovery rate for strain i"
+    },
+    {
+      "symbol": "δ_i",
+      "description": "is the rate at which individuals leave the quarantine class"
+    },
+    {
+      "symbol": "ν",
+      "description": "is the per captia birth rate"
+    },
+    {
+      "symbol": "μ",
+      "description": "is the per capita death rate"
+    },
+    {
+      "symbol": "ρ_i",
+      "description": "is the probability of infection-induced mortality"
+    },
+    {
+      "symbol": "φ_i",
+      "description": "is the co-infection probability"
+    },
+    {
+      "symbol": "ξ_i",
+      "description": "is the temporary immuno-suppression/cross-immunity"
+    },
+    {
+      "symbol": "α_i",
+      "description": "is the permanent immuno-suppression/cross-immunity"
+    },
+    {
+      "symbol": "ψ_i",
+      "description": "is the differential infection-induced mortality"
+    },
+    {
+      "symbol": "N",
+      "description": "is the population size, set equal to 1"
+    },
+    {
+      "symbol": "S(0)",
+      "description": "is the initial proportion susceptible to both strains"
+    },
+    {
+      "symbol": "E_i(0)",
+      "description": "is the initial proportion exposed to strain i, but no history of the other strain"
+    },
+    {
+      "symbol": "I_i(0)",
+      "description": "is the initial proportion infectious with strain i, but no history of the other strain"
+    },
+    {
+      "symbol": "C_i(0)",
+      "description": "is the initial proportion convalescing with strain i, but no history of the other strain"
+    },
+    {
+      "symbol": "R_i(0)",
+      "description": "is the initial proportion who have previous experienced infection with strain i"
+    },
+    {
+      "symbol": "R_12(0)",
+      "description": "is the initial proportion who have previously been infected with both strains"
+    },
+    {
+      "symbol": "ε_i(0)",
+      "description": "is the initial proportion who are exposed to strain i, irrespective of their history with the other strain"
+    },
+    {
+      "symbol": "λ_i(0)",
+      "description": "is the initial force of infections due to strain i"
+    }
+  ],
+  "nonconserved": [
+    "nu",
+    "mu"
+  ],
   "defaults": {},
   "notes": [
-    "The website publishes no code for this program, and its equations exist only as an image, so `ode` is left empty. See book section 4.1.5."
+    "The website publishes no code for this program; the equations are transcribed from the page's equation image, so there are no default values.",
+    "In dR_12 the page prints (lam_2*phi_2*E_1 + phi_2*I_1 + xi_2*phi_2*C_1 + lam_1*phi_1*E_2 + phi_1*I_2 + xi_1*phi_1*C_2): lam_2 (lam_1) multiplies all three strain-1 (strain-2) terms, matching the co-infection losses of E, I and C in their own equations, so the parentheses are restored here.",
+    "epsilon_i and lam_i are not population classes, so flows are not conserved."
   ],
-  "verify_skip": []
+  "verify_skip": [
+    "conservation"
+  ]
 }

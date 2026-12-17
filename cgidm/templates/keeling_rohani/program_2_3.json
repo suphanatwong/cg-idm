@@ -1,10 +1,10 @@
 {
   "name": "KR_2_3",
   "program": "2.3",
-  "title": "SIR with infection-induced mortality: density-dependent transmission",
+  "title": "SIR model with disease induced mortality: Density-dependent transmission",
   "chapter": "2. Introduction to simple epidemic models",
   "kind": "ode",
-  "description": "SIR in numbers (X, Y, Z) with disease mortality given as a probability rho and density-dependent transmission beta*X*Y.",
+  "description": "SIR in numbers (X, Y, Z) with births nu, natural deaths mu, disease mortality given as a probability rho and density-dependent transmission beta*X*Y.",
   "tags": [
     "SIR",
     "vital_dynamics",
@@ -35,6 +35,7 @@
       "rho": "1",
       "nu": "gamma",
       "N": "1",
+      "f": "nu",
       "alpha": "rho*(gamma + mu)/(1 - rho)"
     },
     "compartments": {
@@ -44,11 +45,12 @@
     }
   },
   "constraints": [
-    "rho <= 1"
+    "All parameters must be positive. Remember, X, Y and ν all refer to numbers; ρ ≤ 1 as it is a probability."
   ],
+  "units": "days",
   "references": [
     {
-      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 2.3: SIR with infection-induced mortality: density-dependent transmission.",
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 2.3: SIR model with disease induced mortality: Density-dependent transmission.",
       "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter2/program_2_3/"
     },
     {
@@ -62,27 +64,64 @@
     "Z"
   ],
   "parameters": {
-    "beta": "transmission rate",
-    "gamma": "recovery rate (1/gamma = infectious period)",
-    "mu": "natural per-capita death rate",
-    "f": "population birth rate (K&R nu)",
-    "rho": "probability an infected individual dies of the infection before recovering or dying naturally (0 <= rho < 1)"
+    "nu": "is the population level birth rate, we can equate ν/μ with the concept of a carrying capacity",
+    "beta": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission",
+    "mu": "is the per capita death rate from natural causes",
+    "gamma": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period",
+    "rho": "is the mortality probability. The probability than an infected individual dies from the disease before recovering"
   },
   "ode": {
-    "dX": "f - beta*X*Y - mu*X",
+    "dX": "nu - beta*X*Y - mu*X",
     "dY": "beta*X*Y - (gamma + mu)*Y/(1 - rho)",
     "dZ": "gamma*Y - mu*Z"
   },
+  "parameter_table": [
+    {
+      "symbol": "ρ",
+      "description": "is the mortality probability. The probability than an infected individual dies from the disease before recovering"
+    },
+    {
+      "symbol": "μ",
+      "description": "is the per capita death rate from natural causes"
+    },
+    {
+      "symbol": "ν",
+      "description": "is the population level birth rate, we can equate ν/μ with the concept of a carrying capacity"
+    },
+    {
+      "symbol": "β",
+      "description": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+      "symbol": "γ",
+      "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+      "symbol": "X(0)",
+      "description": "is the initial number or density of susceptible individuals"
+    },
+    {
+      "symbol": "Y(0)",
+      "description": "is the initial number or density of infectious individuals"
+    },
+    {
+      "symbol": "N(0)",
+      "description": "is the total population size"
+    }
+  ],
+  "nonconserved": [
+    "nu",
+    "mu"
+  ],
   "defaults": {
     "rho": 0.5,
-    "f": 3.913894324853229e-05,
+    "nu": 3.913894324853229e-05,
     "mu": 3.913894324853229e-05,
     "beta": 1.4246575342465753,
     "gamma": 0.14285714285714285
   },
   "notes": [
-    "Infection-induced deaths are implicit in (gamma + mu)*Y/(1 - rho); the equivalent explicit rate is alpha = rho*(gamma + mu)/(1 - rho).",
-    "Births renamed nu -> f (the code sets nu = mu)."
+    "Infection-induced deaths are implicit in (gamma + mu)*Y/(1 - rho); the equivalent explicit rate is rho*(gamma + mu)/(1 - rho)."
   ],
   "verify_skip": [
     "conservation"

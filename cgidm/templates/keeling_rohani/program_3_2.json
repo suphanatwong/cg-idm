@@ -28,9 +28,9 @@
   },
   "accepts_modifiers": [],
   "constraints": [
-    "m <= 20",
-    "beta usually symmetric"
+    "All parameters must be positive, and n_i ≤ 1, Σn_i=1, I_i(0)≤ n_i. For computational simplicity, we insist that m≤20.It is also usual for β to be symmetric."
   ],
+  "units": "years",
   "references": [
     {
       "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 3.2: SIS model with multiple risk groups.",
@@ -54,49 +54,71 @@
     "I_5"
   ],
   "parameters": {
-    "beta_11": "transmission rate to group 1 from group 1",
-    "beta_12": "transmission rate to group 1 from group 2",
-    "beta_13": "transmission rate to group 1 from group 3",
-    "beta_14": "transmission rate to group 1 from group 4",
-    "beta_15": "transmission rate to group 1 from group 5",
-    "beta_21": "transmission rate to group 2 from group 1",
-    "beta_22": "transmission rate to group 2 from group 2",
-    "beta_23": "transmission rate to group 2 from group 3",
-    "beta_24": "transmission rate to group 2 from group 4",
-    "beta_25": "transmission rate to group 2 from group 5",
-    "beta_31": "transmission rate to group 3 from group 1",
-    "beta_32": "transmission rate to group 3 from group 2",
-    "beta_33": "transmission rate to group 3 from group 3",
-    "beta_34": "transmission rate to group 3 from group 4",
-    "beta_35": "transmission rate to group 3 from group 5",
-    "beta_41": "transmission rate to group 4 from group 1",
-    "beta_42": "transmission rate to group 4 from group 2",
-    "beta_43": "transmission rate to group 4 from group 3",
-    "beta_44": "transmission rate to group 4 from group 4",
-    "beta_45": "transmission rate to group 4 from group 5",
-    "beta_51": "transmission rate to group 5 from group 1",
-    "beta_52": "transmission rate to group 5 from group 2",
-    "beta_53": "transmission rate to group 5 from group 3",
-    "beta_54": "transmission rate to group 5 from group 4",
-    "beta_55": "transmission rate to group 5 from group 5",
-    "gamma_1": "recovery rate, group 1",
-    "gamma_2": "recovery rate, group 2",
-    "gamma_3": "recovery rate, group 3",
-    "gamma_4": "recovery rate, group 4",
-    "gamma_5": "recovery rate, group 5"
+    "beta_11": "is the (m×m) matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_11)",
+    "beta_12": "is the (m×m) matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_12)",
+    "beta_13": "is the (m×m) matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_13)",
+    "beta_14": "is the (m×m) matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_14)",
+    "beta_15": "is the (m×m) matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_15)",
+    "gamma_1": "is a vector of recovery rates, one for each risk group (this parameter: γ_1)",
+    "beta_21": "is the (m×m) matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_21)",
+    "beta_22": "is the (m×m) matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_22)",
+    "beta_23": "is the (m×m) matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_23)",
+    "beta_24": "is the (m×m) matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_24)",
+    "beta_25": "is the (m×m) matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_25)",
+    "gamma_2": "is a vector of recovery rates, one for each risk group (this parameter: γ_2)",
+    "beta_31": "is the (m×m) matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_31)",
+    "beta_32": "is the (m×m) matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_32)",
+    "beta_33": "is the (m×m) matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_33)",
+    "beta_34": "is the (m×m) matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_34)",
+    "beta_35": "is the (m×m) matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_35)",
+    "gamma_3": "is a vector of recovery rates, one for each risk group (this parameter: γ_3)",
+    "beta_41": "is the (m×m) matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_41)",
+    "beta_42": "is the (m×m) matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_42)",
+    "beta_43": "is the (m×m) matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_43)",
+    "beta_44": "is the (m×m) matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_44)",
+    "beta_45": "is the (m×m) matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_45)",
+    "gamma_4": "is a vector of recovery rates, one for each risk group (this parameter: γ_4)",
+    "beta_51": "is the (m×m) matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_51)",
+    "beta_52": "is the (m×m) matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_52)",
+    "beta_53": "is the (m×m) matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_53)",
+    "beta_54": "is the (m×m) matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_54)",
+    "beta_55": "is the (m×m) matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_55)",
+    "gamma_5": "is a vector of recovery rates, one for each risk group (this parameter: γ_5)"
   },
   "ode": {
-    "dS_1": "-(beta_11*I_1 + beta_12*I_2 + beta_13*I_3 + beta_14*I_4 + beta_15*I_5)*S_1 + gamma_1*I_1",
-    "dI_1": "(beta_11*I_1 + beta_12*I_2 + beta_13*I_3 + beta_14*I_4 + beta_15*I_5)*S_1 - gamma_1*I_1",
-    "dS_2": "-(beta_21*I_1 + beta_22*I_2 + beta_23*I_3 + beta_24*I_4 + beta_25*I_5)*S_2 + gamma_2*I_2",
-    "dI_2": "(beta_21*I_1 + beta_22*I_2 + beta_23*I_3 + beta_24*I_4 + beta_25*I_5)*S_2 - gamma_2*I_2",
-    "dS_3": "-(beta_31*I_1 + beta_32*I_2 + beta_33*I_3 + beta_34*I_4 + beta_35*I_5)*S_3 + gamma_3*I_3",
-    "dI_3": "(beta_31*I_1 + beta_32*I_2 + beta_33*I_3 + beta_34*I_4 + beta_35*I_5)*S_3 - gamma_3*I_3",
-    "dS_4": "-(beta_41*I_1 + beta_42*I_2 + beta_43*I_3 + beta_44*I_4 + beta_45*I_5)*S_4 + gamma_4*I_4",
-    "dI_4": "(beta_41*I_1 + beta_42*I_2 + beta_43*I_3 + beta_44*I_4 + beta_45*I_5)*S_4 - gamma_4*I_4",
-    "dS_5": "-(beta_51*I_1 + beta_52*I_2 + beta_53*I_3 + beta_54*I_4 + beta_55*I_5)*S_5 + gamma_5*I_5",
-    "dI_5": "(beta_51*I_1 + beta_52*I_2 + beta_53*I_3 + beta_54*I_4 + beta_55*I_5)*S_5 - gamma_5*I_5"
+    "dS_1": "-(beta_11*S_1*I_1 + beta_12*S_1*I_2 + beta_13*S_1*I_3 + beta_14*S_1*I_4 + beta_15*S_1*I_5) + gamma_1*I_1",
+    "dI_1": "beta_11*S_1*I_1 + beta_12*S_1*I_2 + beta_13*S_1*I_3 + beta_14*S_1*I_4 + beta_15*S_1*I_5 - gamma_1*I_1",
+    "dS_2": "-(beta_21*S_2*I_1 + beta_22*S_2*I_2 + beta_23*S_2*I_3 + beta_24*S_2*I_4 + beta_25*S_2*I_5) + gamma_2*I_2",
+    "dI_2": "beta_21*S_2*I_1 + beta_22*S_2*I_2 + beta_23*S_2*I_3 + beta_24*S_2*I_4 + beta_25*S_2*I_5 - gamma_2*I_2",
+    "dS_3": "-(beta_31*S_3*I_1 + beta_32*S_3*I_2 + beta_33*S_3*I_3 + beta_34*S_3*I_4 + beta_35*S_3*I_5) + gamma_3*I_3",
+    "dI_3": "beta_31*S_3*I_1 + beta_32*S_3*I_2 + beta_33*S_3*I_3 + beta_34*S_3*I_4 + beta_35*S_3*I_5 - gamma_3*I_3",
+    "dS_4": "-(beta_41*S_4*I_1 + beta_42*S_4*I_2 + beta_43*S_4*I_3 + beta_44*S_4*I_4 + beta_45*S_4*I_5) + gamma_4*I_4",
+    "dI_4": "beta_41*S_4*I_1 + beta_42*S_4*I_2 + beta_43*S_4*I_3 + beta_44*S_4*I_4 + beta_45*S_4*I_5 - gamma_4*I_4",
+    "dS_5": "-(beta_51*S_5*I_1 + beta_52*S_5*I_2 + beta_53*S_5*I_3 + beta_54*S_5*I_4 + beta_55*S_5*I_5) + gamma_5*I_5",
+    "dI_5": "beta_51*S_5*I_1 + beta_52*S_5*I_2 + beta_53*S_5*I_3 + beta_54*S_5*I_4 + beta_55*S_5*I_5 - gamma_5*I_5"
   },
+  "parameter_table": [
+    {
+      "symbol": "m",
+      "description": "is the number of risk groups"
+    },
+    {
+      "symbol": "β",
+      "description": "is the (m×m) matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+      "symbol": "γ",
+      "description": "is a vector of recovery rates, one for each risk group"
+    },
+    {
+      "symbol": "n",
+      "description": "is the vector of proportion of the population that are in each risk group"
+    },
+    {
+      "symbol": "I(0)",
+      "description": "is the vector of initial proportions of the population that are both infectious and in each risk group"
+    }
+  ],
   "defaults": {
     "m": 5,
     "n": [
@@ -109,7 +131,7 @@
     "gamma": 0.2
   },
   "notes": [
-    "The code tracks only I_i with S_i = n_i - I_i; S_i is written out here."
+    "The page gives only dI_i (S_i = n_i - I_i); dS_i is written out here."
   ],
   "verify_skip": []
 }

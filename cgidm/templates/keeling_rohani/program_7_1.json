@@ -4,7 +4,7 @@
   "title": "SIR metapopulation model for animals",
   "chapter": "7. Spatial models",
   "kind": "ode",
-  "description": "Patches coupled by random migration of animals; density-dependent transmission within each patch. Instantiated with 3 patches (code default 5).",
+  "description": "Patches coupled by random migration of animals (m_ij: to i from j); density-dependent transmission within each patch. Instantiated with 3 patches (code default 5).",
   "tags": [
     "SIR",
     "metapopulation",
@@ -30,7 +30,10 @@
     "Z_3": "recovered"
   },
   "accepts_modifiers": [],
-  "constraints": [],
+  "constraints": [
+    "All parameters must be positive."
+  ],
+  "units": "days",
   "references": [
     {
       "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 7.1: SIR metapopulation model for animals.",
@@ -53,47 +56,88 @@
     "Z_3"
   ],
   "parameters": {
-    "beta_1": "transmission rate, patch 1",
-    "gamma_1": "recovery rate, patch 1",
-    "f_1": "total birth rate, patch 1 (K&R nu_1)",
-    "mu_1": "per-capita death rate, patch 1",
-    "beta_2": "transmission rate, patch 2",
-    "gamma_2": "recovery rate, patch 2",
-    "f_2": "total birth rate, patch 2 (K&R nu_2)",
-    "mu_2": "per-capita death rate, patch 2",
-    "beta_3": "transmission rate, patch 3",
-    "gamma_3": "recovery rate, patch 3",
-    "f_3": "total birth rate, patch 3 (K&R nu_3)",
-    "mu_3": "per-capita death rate, patch 3",
-    "m_12": "migration rate to patch 1 from patch 2",
-    "m_13": "migration rate to patch 1 from patch 3",
-    "m_21": "migration rate to patch 2 from patch 1",
-    "m_23": "migration rate to patch 2 from patch 3",
-    "m_31": "migration rate to patch 3 from patch 1",
-    "m_32": "migration rate to patch 3 from patch 2"
+    "nu_1": "is the total birth rate for each subpopulation; ν is a vector of length n (this parameter: ν_1)",
+    "beta_1": "is the transmission rate for each subpopulation; β is a vector of length n (this parameter: β_1)",
+    "mu_1": "is the per capita death rate for each subpopulation; μ is a vector of length n (this parameter: μ_1)",
+    "m_12": "is the rate at which hosts migrate to subpopulation i from subpopulation j. m is a matrix of size n × n (this parameter: m_12)",
+    "m_13": "is the rate at which hosts migrate to subpopulation i from subpopulation j. m is a matrix of size n × n (this parameter: m_13)",
+    "m_21": "is the rate at which hosts migrate to subpopulation i from subpopulation j. m is a matrix of size n × n (this parameter: m_21)",
+    "m_31": "is the rate at which hosts migrate to subpopulation i from subpopulation j. m is a matrix of size n × n (this parameter: m_31)",
+    "gamma_1": "is called the removal or recovery rate for each subpopulation; γ is a vector of length n (this parameter: γ_1)",
+    "nu_2": "is the total birth rate for each subpopulation; ν is a vector of length n (this parameter: ν_2)",
+    "beta_2": "is the transmission rate for each subpopulation; β is a vector of length n (this parameter: β_2)",
+    "mu_2": "is the per capita death rate for each subpopulation; μ is a vector of length n (this parameter: μ_2)",
+    "m_23": "is the rate at which hosts migrate to subpopulation i from subpopulation j. m is a matrix of size n × n (this parameter: m_23)",
+    "m_32": "is the rate at which hosts migrate to subpopulation i from subpopulation j. m is a matrix of size n × n (this parameter: m_32)",
+    "gamma_2": "is called the removal or recovery rate for each subpopulation; γ is a vector of length n (this parameter: γ_2)",
+    "nu_3": "is the total birth rate for each subpopulation; ν is a vector of length n (this parameter: ν_3)",
+    "beta_3": "is the transmission rate for each subpopulation; β is a vector of length n (this parameter: β_3)",
+    "mu_3": "is the per capita death rate for each subpopulation; μ is a vector of length n (this parameter: μ_3)",
+    "gamma_3": "is called the removal or recovery rate for each subpopulation; γ is a vector of length n (this parameter: γ_3)"
   },
   "ode": {
-    "dX_1": "f_1 - beta_1*X_1*Y_1 - mu_1*X_1 + m_12*X_2 - m_21*X_1 + m_13*X_3 - m_31*X_1",
-    "dY_1": "beta_1*X_1*Y_1 - gamma_1*Y_1 - mu_1*Y_1 + m_12*Y_2 - m_21*Y_1 + m_13*Y_3 - m_31*Y_1",
-    "dZ_1": "gamma_1*Y_1 - mu_1*Z_1 + m_12*Z_2 - m_21*Z_1 + m_13*Z_3 - m_31*Z_1",
-    "dX_2": "f_2 - beta_2*X_2*Y_2 - mu_2*X_2 + m_21*X_1 - m_12*X_2 + m_23*X_3 - m_32*X_2",
-    "dY_2": "beta_2*X_2*Y_2 - gamma_2*Y_2 - mu_2*Y_2 + m_21*Y_1 - m_12*Y_2 + m_23*Y_3 - m_32*Y_2",
-    "dZ_2": "gamma_2*Y_2 - mu_2*Z_2 + m_21*Z_1 - m_12*Z_2 + m_23*Z_3 - m_32*Z_2",
-    "dX_3": "f_3 - beta_3*X_3*Y_3 - mu_3*X_3 + m_31*X_1 - m_13*X_3 + m_32*X_2 - m_23*X_3",
-    "dY_3": "beta_3*X_3*Y_3 - gamma_3*Y_3 - mu_3*Y_3 + m_31*Y_1 - m_13*Y_3 + m_32*Y_2 - m_23*Y_3",
-    "dZ_3": "gamma_3*Y_3 - mu_3*Z_3 + m_31*Z_1 - m_13*Z_3 + m_32*Z_2 - m_23*Z_3"
+    "dX_1": "nu_1 - beta_1*X_1*Y_1 - mu_1*X_1 + m_12*X_2 + m_13*X_3 - m_21*X_1 - m_31*X_1",
+    "dY_1": "beta_1*X_1*Y_1 - gamma_1*Y_1 - mu_1*Y_1 + m_12*Y_2 + m_13*Y_3 - m_21*Y_1 - m_31*Y_1",
+    "dZ_1": "gamma_1*Y_1 - mu_1*Z_1 + m_12*Z_2 + m_13*Z_3 - m_21*Z_1 - m_31*Z_1",
+    "dX_2": "nu_2 - beta_2*X_2*Y_2 - mu_2*X_2 + m_21*X_1 + m_23*X_3 - m_12*X_2 - m_32*X_2",
+    "dY_2": "beta_2*X_2*Y_2 - gamma_2*Y_2 - mu_2*Y_2 + m_21*Y_1 + m_23*Y_3 - m_12*Y_2 - m_32*Y_2",
+    "dZ_2": "gamma_2*Y_2 - mu_2*Z_2 + m_21*Z_1 + m_23*Z_3 - m_12*Z_2 - m_32*Z_2",
+    "dX_3": "nu_3 - beta_3*X_3*Y_3 - mu_3*X_3 + m_31*X_1 + m_32*X_2 - m_13*X_3 - m_23*X_3",
+    "dY_3": "beta_3*X_3*Y_3 - gamma_3*Y_3 - mu_3*Y_3 + m_31*Y_1 + m_32*Y_2 - m_13*Y_3 - m_23*Y_3",
+    "dZ_3": "gamma_3*Y_3 - mu_3*Z_3 + m_31*Z_1 + m_32*Z_2 - m_13*Z_3 - m_23*Z_3"
   },
+  "parameter_table": [
+    {
+      "symbol": "n",
+      "description": "is the number of subpopulations. Note that all parameters are vectors of size n, or matrices of size n × n"
+    },
+    {
+      "symbol": "β_i",
+      "description": "is the transmission rate for each subpopulation; β is a vector of length n"
+    },
+    {
+      "symbol": "γ_i",
+      "description": "is called the removal or recovery rate for each subpopulation; γ is a vector of length n"
+    },
+    {
+      "symbol": "ν_i",
+      "description": "is the total birth rate for each subpopulation; ν is a vector of length n"
+    },
+    {
+      "symbol": "μ_i",
+      "description": "is the per capita death rate for each subpopulation; μ is a vector of length n"
+    },
+    {
+      "symbol": "m_ij",
+      "description": "is the rate at which hosts migrate to subpopulation i from subpopulation j. m is a matrix of size n × n"
+    },
+    {
+      "symbol": "X_i(0)",
+      "description": "is the initial number or density of susceptible individuals in each subpopulation; X(0) is a vector of length n"
+    },
+    {
+      "symbol": "Y_i(0)",
+      "description": "is the initial number or density of infectious individuals in each subpopulation; Y(0) is a vector of length n"
+    }
+  ],
+  "nonconserved": [
+    "nu_1",
+    "nu_2",
+    "nu_3",
+    "mu_1",
+    "mu_2",
+    "mu_3"
+  ],
   "defaults": {
     "n": 5,
     "beta": 1.0,
     "gamma": 0.1,
-    "f": 0.0001,
+    "nu": 0.0001,
     "mu": 0.0001,
     "m": 0.001
   },
   "notes": [
-    "Recovered Z_i is implicit in the code; written out here (moving like X, Y).",
-    "Births renamed nu_i -> f_i."
+    "The page gives no equation for Z_i (Z_i = N_i - X_i - Y_i); it is written out here. Z_i migrates like X_i and Y_i."
   ],
   "verify_skip": []
 }

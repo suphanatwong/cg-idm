@@ -19,6 +19,7 @@
     "death",
     "imports",
     "vital",
+    "newborn_vaccination",
     "mortality"
   ],
   "references": [

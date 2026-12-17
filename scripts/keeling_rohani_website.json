@@ -1,0 +1,1420 @@
+{
+ "source": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/",
+ "note": "Parameter tables, requirements and units copied verbatim from each program's page (HTML tables, retrieved 2026-11-30). Program 8.5's page has no content.",
+ "programs": {
+  "2.1": {
+   "title": "Simple SIR model",
+   "parameters": [
+    {
+     "symbol": "β",
+     "description": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+     "symbol": "γ",
+     "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+     "symbol": "S(0)",
+     "description": "is the initial proportion of the population that are susceptible"
+    },
+    {
+     "symbol": "I(0)",
+     "description": "is the initial proportion of the population that are infectious"
+    }
+   ],
+   "requirements": "All parameters must be positive, and S(0)+I(0) ≤ 1.",
+   "units": "days"
+  },
+  "2.2": {
+   "title": "SIR model with births and deaths",
+   "parameters": [
+    {
+     "symbol": "μ",
+     "description": "is the per capita death rate, and the population level birth rate"
+    },
+    {
+     "symbol": "β",
+     "description": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+     "symbol": "γ",
+     "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+     "symbol": "S(0)",
+     "description": "is the initial proportion of the population that are susceptible"
+    },
+    {
+     "symbol": "I(0)",
+     "description": "is the initial proportion of the population that are infectious"
+    }
+   ],
+   "requirements": "All parameters must be positive, and S(0)+I(0) ≤ 1.",
+   "units": "days"
+  },
+  "2.3": {
+   "title": "SIR model with disease induced mortality: Density-dependent transmission",
+   "parameters": [
+    {
+     "symbol": "ρ",
+     "description": "is the mortality probability. The probability than an infected individual dies from the disease before recovering"
+    },
+    {
+     "symbol": "μ",
+     "description": "is the per capita death rate from natural causes"
+    },
+    {
+     "symbol": "ν",
+     "description": "is the population level birth rate, we can equate ν/μ with the concept of a carrying capacity"
+    },
+    {
+     "symbol": "β",
+     "description": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+     "symbol": "γ",
+     "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+     "symbol": "X(0)",
+     "description": "is the initial number or density of susceptible individuals"
+    },
+    {
+     "symbol": "Y(0)",
+     "description": "is the initial number or density of infectious individuals"
+    },
+    {
+     "symbol": "N(0)",
+     "description": "is the total population size"
+    }
+   ],
+   "requirements": "All parameters must be positive. Remember, X, Y and ν all refer to numbers; ρ ≤ 1 as it is a probability.",
+   "units": "days"
+  },
+  "2.4": {
+   "title": "SIR model with disease induced mortality: Frequency-dependent transmission",
+   "parameters": [
+    {
+     "symbol": "ρ",
+     "description": "is the mortality probability. The probability than an infected individual dies from the disease before recovering"
+    },
+    {
+     "symbol": "μ",
+     "description": "is the per capita death rate from natural causes"
+    },
+    {
+     "symbol": "ν",
+     "description": "is the population level birth rate, we can equate ν/μ with the concept of a carrying capacity"
+    },
+    {
+     "symbol": "β",
+     "description": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+     "symbol": "γ",
+     "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+     "symbol": "X(0)",
+     "description": "is the initial number or density of susceptible individuals"
+    },
+    {
+     "symbol": "Y(0)",
+     "description": "is the initial number or density of infectious individuals"
+    },
+    {
+     "symbol": "N(0)",
+     "description": "is the initial population size"
+    }
+   ],
+   "requirements": "All parameters must be positive. Remember, X, Y and ν all refer to numbers; ρ ≤ 1 as it is a probability.",
+   "units": "days"
+  },
+  "2.5": {
+   "title": "The SIS model",
+   "parameters": [
+    {
+     "symbol": "β",
+     "description": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+     "symbol": "γ",
+     "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+     "symbol": "I(0)",
+     "description": "is the initial proportion of the population that are infectious"
+    }
+   ],
+   "requirements": "All parameters must be positive, and I(0) ≤ 1. Note that S=1-I.",
+   "units": "days"
+  },
+  "2.6": {
+   "title": "The SEIR model, adding a latent period",
+   "parameters": [
+    {
+     "symbol": "μ",
+     "description": "is the per capita death rate, and the population level birth rate"
+    },
+    {
+     "symbol": "β",
+     "description": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+     "symbol": "γ",
+     "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+     "symbol": "σ",
+     "description": "is the rate at which individuals move from the exposed to the infectious classes. Its reciprocal (1/σ) is the average latent (exposed) period"
+    },
+    {
+     "symbol": "S(0)",
+     "description": "is the initial proportion of the population that are susceptible"
+    },
+    {
+     "symbol": "E(0)",
+     "description": "is the initial proportion of the population that are exposed (infected but not infectious)"
+    },
+    {
+     "symbol": "I(0)",
+     "description": "is the initial proportion of the population that are infectious"
+    }
+   ],
+   "requirements": "All parameters must be positive, and S(0)+E(0)+I(0) ≤ 1.",
+   "units": "days"
+  },
+  "2.7": {
+   "title": "The SIR model with a carrier state",
+   "parameters": [
+    {
+     "symbol": "μ",
+     "description": "is the per capita death rate, and the population level birth rate"
+    },
+    {
+     "symbol": "β",
+     "description": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+     "symbol": "γ",
+     "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+     "symbol": "ε",
+     "description": "is the proportion reduction in transmission from carriers compared to standard infectious individuals"
+    },
+    {
+     "symbol": "q",
+     "description": "is the proportion of infected individuals that become carriers rather than fully recover"
+    },
+    {
+     "symbol": "Γ",
+     "description": "is the recovery rate associated with carriers; hence the reciprocal (1/Γ) is the average time an individual is in the carrier class"
+    },
+    {
+     "symbol": "S(0)",
+     "description": "is the initial proportion of the population that are susceptible"
+    },
+    {
+     "symbol": "I(0)",
+     "description": "is the initial proportion of the population that are infectious"
+    },
+    {
+     "symbol": "C(0)",
+     "description": "is the initial proportion of the population that are carriers"
+    }
+   ],
+   "requirements": "All parameters must be positive, and S(0)+I(0)+C(0) ≤ 1.",
+   "units": "days"
+  },
+  "3.1": {
+   "title": "SIS model with 2 risk groups",
+   "parameters": [
+    {
+     "symbol": "β",
+     "description": "is the matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+     "symbol": "γ",
+     "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+     "symbol": "n_H",
+     "description": "is the proportion of the population that are in the high risk group"
+    },
+    {
+     "symbol": "I_H(0)",
+     "description": "is the initial proportion of the population that are both infectious and in the high risk group"
+    },
+    {
+     "symbol": "I_L(0)",
+     "description": "is the initial proportion of the population that are both infectious and in the low risk group"
+    }
+   ],
+   "requirements": "All parameters must be positive, and n_H ≤ 1, I_H(0)≤ n_H, I_L(0)≤ 1-n_H.",
+   "units": "years"
+  },
+  "3.2": {
+   "title": "SIS model with multiple risk groups",
+   "parameters": [
+    {
+     "symbol": "m",
+     "description": "is the number of risk groups"
+    },
+    {
+     "symbol": "β",
+     "description": "is the (m×m) matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+     "symbol": "γ",
+     "description": "is a vector of recovery rates, one for each risk group"
+    },
+    {
+     "symbol": "n",
+     "description": "is the vector of proportion of the population that are in each risk group"
+    },
+    {
+     "symbol": "I(0)",
+     "description": "is the vector of initial proportions of the population that are both infectious and in each risk group"
+    }
+   ],
+   "requirements": "All parameters must be positive, and n_i ≤ 1, Σn_i=1, I_i(0)≤ n_i. For computational simplicity, we insist that m≤20.It is also usual for β to be symmetric.",
+   "units": "years"
+  },
+  "3.3": {
+   "title": "SIR model with children and adults",
+   "parameters": [
+    {
+     "symbol": "β",
+     "description": "is the matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+     "symbol": "γ",
+     "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+     "symbol": "l_C",
+     "description": "is the rate at which children mature and move into the adult age class"
+    },
+    {
+     "symbol": "n_C",
+     "description": "is the proportion of the population that are in the childhood group. This is not defined explicitly but calculated as: n_C = μ_A/(l_C+μ_A)"
+    },
+    {
+     "symbol": "μ_C",
+     "description": "is the death rate in the childhood group"
+    },
+    {
+     "symbol": "μ_A",
+     "description": "is the death rate in the adult group"
+    },
+    {
+     "symbol": "ν",
+     "description": "is the birth rate into the childhood class. This is not defined explicitly but calculated as: ν = (l_C+μ_A) n_C"
+    },
+    {
+     "symbol": "S_C(0)",
+     "description": "is the initial proportion of the population that are both susceptible and in the childhood group"
+    },
+    {
+     "symbol": "I_C(0)",
+     "description": "is the initial proportion of the population that are both infectious and in the childhood group"
+    },
+    {
+     "symbol": "S_A(0)",
+     "description": "is the initial proportion of the population that are both susceptible and in the adult group"
+    },
+    {
+     "symbol": "I_A(0)",
+     "description": "is the initial proportion of the population that are both infectious and in the adult group"
+    }
+   ],
+   "requirements": "All parameters must be positive, S_C(0) + I_C(0)≤ n_C, and S_A(0) + I_A(0)≤ n_A = 1- n_C.",
+   "units": "years"
+  },
+  "3.4": {
+   "title": "SEIR model with 4 age groups and yearly aging",
+   "parameters": [
+    {
+     "symbol": "β",
+     "description": "is the matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+     "symbol": "σ",
+     "description": "is the rate at which individuals move from the exposed to the infectious classes. Its reciprocal (1/σ) is the average latent (exposed) period"
+    },
+    {
+     "symbol": "γ",
+     "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+     "symbol": "μ",
+     "description": "is the death rate in each age group; it is assumed that only adults die"
+    },
+    {
+     "symbol": "ν",
+     "description": "is the birth rate into the childhood class; it is assumed only adults give birth"
+    },
+    {
+     "symbol": "S(0)",
+     "description": "is the vector of initial proportions of the population that are both susceptible and in a particular age group"
+    },
+    {
+     "symbol": "E(0)",
+     "description": "is the vector of initial proportions of the population that are both exposed and in a particular age group"
+    },
+    {
+     "symbol": "I(0)",
+     "description": "is the vector of initial proportions of the population that are both infectious and in a particular age group"
+    }
+   ],
+   "requirements": "All parameters must be positive, S_i(0) + E_i(0) + I_i(0) ≤ n_i for each age group.",
+   "units": "days"
+  },
+  "3.5": {
+   "title": "SEIR model with multiple E and I classes",
+   "parameters": [
+    {
+     "symbol": "β",
+     "description": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+     "symbol": "γ",
+     "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infected period. Note that movement between classes is scaled by n to maintain the average infected period even when the number of stages changes"
+    },
+    {
+     "symbol": "μ",
+     "description": "is the death rate and we assume that ν=μ"
+    },
+    {
+     "symbol": "n",
+     "description": "is the number of stages in the infected period"
+    },
+    {
+     "symbol": "m",
+     "description": "is the number of stages in the exposed period"
+    },
+    {
+     "symbol": "S(0)",
+     "description": "is the initial proportion of the population that are susceptible"
+    },
+    {
+     "symbol": "I(0)",
+     "description": "is the initial proportion of the population that are infected ( I_i(0)=I(0)/n )"
+    }
+   ],
+   "requirements": "All parameters must be positive, S(0) + I(0) ≤ 1, m < n.",
+   "units": "days"
+  },
+  "4.1": {
+   "title": "SIR model with partial immunity",
+   "parameters": [
+    {
+     "symbol": "β_i",
+     "description": "is the basic transmission rate for strain i"
+    },
+    {
+     "symbol": "γ_i",
+     "description": "is the recovery rate for strain i"
+    },
+    {
+     "symbol": "ν",
+     "description": "is the birth rate, which is set equal to μ"
+    },
+    {
+     "symbol": "μ",
+     "description": "is the per capita death rate"
+    },
+    {
+     "symbol": "α_i",
+     "description": "is the modified susceptiblity to strain i for those individuals recovered from the other strain"
+    },
+    {
+     "symbol": "a_i",
+     "description": "is the modified transmission rate of strain i from those individuals that have recovered from the other strain"
+    },
+    {
+     "symbol": "NAB(0)",
+     "description": "is the initial proportion of the population in each group is set within the program"
+    }
+   ],
+   "requirements": "All parameters must be positive.",
+   "units": "days"
+  },
+  "4.2": {
+   "title": "Partial immunity model that cycles",
+   "parameters": [
+    {
+     "symbol": "n",
+     "description": "is the number of strains"
+    },
+    {
+     "symbol": "β",
+     "description": "is the transmission rate (the same for all strains)"
+    },
+    {
+     "symbol": "γ",
+     "description": "is the recovery rate (the same for all strains)"
+    },
+    {
+     "symbol": "μ",
+     "description": "is the per capita death rate"
+    },
+    {
+     "symbol": "a",
+     "description": "is the modified transmission rate due to partial immunity"
+    },
+    {
+     "symbol": "cij",
+     "description": "is the localised conferance of immunity. It is assumed that cij=1 if i=j or i and j are neighbours, otherwise cij=0"
+    },
+    {
+     "symbol": "Si(0)",
+     "description": "is the initial proportion of the population that are susceptible to strain i"
+    },
+    {
+     "symbol": "Pi(0)",
+     "description": "is the initial proportion of the population that are partially immune to strain i"
+    },
+    {
+     "symbol": "λi(0)",
+     "description": "is the initial force of infection due to strain i"
+    }
+   ],
+   "requirements": "All parameters must be positive and it is generally assumed that a<1.",
+   "units": "days"
+  },
+  "4.3": {
+   "title": "Full partial immunity model",
+   "parameters": [
+    {
+     "symbol": "β_i",
+     "description": "is the basic transmission rate for strain i"
+    },
+    {
+     "symbol": "σ_i",
+     "description": "is the rate at which individual move from the exposed to infectious class"
+    },
+    {
+     "symbol": "γ_i",
+     "description": "is the recovery rate for strain i"
+    },
+    {
+     "symbol": "δ_i",
+     "description": "is the rate at which individuals leave the quarantine class"
+    },
+    {
+     "symbol": "ν",
+     "description": "is the per captia birth rate"
+    },
+    {
+     "symbol": "μ",
+     "description": "is the per capita death rate"
+    },
+    {
+     "symbol": "ρ_i",
+     "description": "is the probability of infection-induced mortality"
+    },
+    {
+     "symbol": "φ_i",
+     "description": "is the co-infection probability"
+    },
+    {
+     "symbol": "ξ_i",
+     "description": "is the temporary immuno-suppression/cross-immunity"
+    },
+    {
+     "symbol": "α_i",
+     "description": "is the permanent immuno-suppression/cross-immunity"
+    },
+    {
+     "symbol": "ψ_i",
+     "description": "is the differential infection-induced mortality"
+    },
+    {
+     "symbol": "N",
+     "description": "is the population size, set equal to 1"
+    },
+    {
+     "symbol": "S(0)",
+     "description": "is the initial proportion susceptible to both strains"
+    },
+    {
+     "symbol": "E_i(0)",
+     "description": "is the initial proportion exposed to strain i, but no history of the other strain"
+    },
+    {
+     "symbol": "I_i(0)",
+     "description": "is the initial proportion infectious with strain i, but no history of the other strain"
+    },
+    {
+     "symbol": "C_i(0)",
+     "description": "is the initial proportion convalescing with strain i, but no history of the other strain"
+    },
+    {
+     "symbol": "R_i(0)",
+     "description": "is the initial proportion who have previous experienced infection with strain i"
+    },
+    {
+     "symbol": "R_12(0)",
+     "description": "is the initial proportion who have previously been infected with both strains"
+    },
+    {
+     "symbol": "ε_i(0)",
+     "description": "is the initial proportion who are exposed to strain i, irrespective of their history with the other strain"
+    },
+    {
+     "symbol": "λ_i(0)",
+     "description": "is the initial force of infections due to strain i"
+    }
+   ],
+   "requirements": "All parameters must be positive, ρ_i, φ_i and ψ_i are probabilities and should therefore be between zero and one.",
+   "units": "days"
+  },
+  "4.4": {
+   "title": "SIR model for mosquito vectors",
+   "parameters": [
+    {
+     "symbol": "r",
+     "description": "is the rate at which humans are bitten"
+    },
+    {
+     "symbol": "γ_i",
+     "description": "is the recovery rate for host species i"
+    },
+    {
+     "symbol": "ν_i",
+     "description": "is the birth rate for host species i"
+    },
+    {
+     "symbol": "μ_i",
+     "description": "is the per capita death rate for host species i"
+    },
+    {
+     "symbol": "T_ij",
+     "description": "is the transmission probability (following a bite) to species i from species j"
+    },
+    {
+     "symbol": "Xi(0)",
+     "description": "is the initial number of individuals of species i that are susceptible"
+    },
+    {
+     "symbol": "Yi(0)",
+     "description": "is the initial number of individuals of species i that are infectious"
+    }
+   ],
+   "requirements": "All parameters must be positive.",
+   "units": "days"
+  },
+  "5.1": {
+   "title": "SIR model with sinusoidal forcing",
+   "parameters": [
+    {
+     "symbol": "β_0",
+     "description": "is the mean transmission rate"
+    },
+    {
+     "symbol": "β_1",
+     "description": "is the amplitude of sinuoidal forcing"
+    },
+    {
+     "symbol": "ω",
+     "description": "is the frequency of the oscillations. We set ω=2π/365, such that oscillations are annual"
+    },
+    {
+     "symbol": "μ",
+     "description": "is the per capita death rate, and the population level birth rate"
+    },
+    {
+     "symbol": "γ",
+     "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+     "symbol": "S(0)",
+     "description": "is the initial proportion of the population that are susceptible"
+    },
+    {
+     "symbol": "I(0)",
+     "description": "is the initial proportion of the population that are infectious"
+    }
+   ],
+   "requirements": "All parameters must be positive, β_1 ≤ 1, and S(0)+I(0) ≤ 1.",
+   "units": "days"
+  },
+  "5.2": {
+   "title": "SIR model with corrected term-time forcing",
+   "parameters": [
+    {
+     "symbol": "β_0",
+     "description": "is the mean transmission rate"
+    },
+    {
+     "symbol": "b_1",
+     "description": "is the amplitude of term-time forcing"
+    },
+    {
+     "symbol": "μ",
+     "description": "is the per capita death rate, and the population level birth rate"
+    },
+    {
+     "symbol": "γ",
+     "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+     "symbol": "S(0)",
+     "description": "is the initial proportion of the population that are susceptible"
+    },
+    {
+     "symbol": "I(0)",
+     "description": "is the initial proportion of the population that are infectious"
+    }
+   ],
+   "requirements": "All parameters must be positive, b_1 ≤ 1, and S(0)+I(0) ≤ 1.",
+   "units": "days"
+  },
+  "5.3": {
+   "title": "SIR model with sinusoidal births",
+   "parameters": [
+    {
+     "symbol": "α_0",
+     "description": "is the mean birth rate"
+    },
+    {
+     "symbol": "α_1",
+     "description": "is the amplitude of sinuoidal forcing for the birth rate"
+    },
+    {
+     "symbol": "ω",
+     "description": "is the frequency of the oscillations. We set ω=2π/365, such that oscillations are annual."
+    },
+    {
+     "symbol": "μ",
+     "description": "is the per capita death rate, and set equal to the average birth rate α_0"
+    },
+    {
+     "symbol": "γ",
+     "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+     "symbol": "S(0)",
+     "description": "is the initial proportion of the population that are susceptible"
+    },
+    {
+     "symbol": "I(0)",
+     "description": "is the initial proportion of the population that are infectious"
+    }
+   ],
+   "requirements": "All parameters must be positive, α_1 ≤ 1, and S(0)+I(0) ≤ 1.",
+   "units": "days"
+  },
+  "5.4": {
+   "title": "Rabbit Hemorrhagic Disease model",
+   "parameters": [
+    {
+     "symbol": "β_0",
+     "description": "is the mean transmission rate"
+    },
+    {
+     "symbol": "β_1",
+     "description": "is the amplitude of sinuoidal forcing"
+    },
+    {
+     "symbol": "α_0",
+     "description": "is the mean birth rate"
+    },
+    {
+     "symbol": "α_1",
+     "description": "is the amplitude of sinuoidal forcing for the birth rate"
+    },
+    {
+     "symbol": "ω",
+     "description": "is the frequency of the oscillations. We set ω=2π/365, such that oscillations are annual."
+    },
+    {
+     "symbol": "γ",
+     "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+     "symbol": "μ",
+     "description": "is the per capita death rate, and the population level birth rate"
+    },
+    {
+     "symbol": "m",
+     "description": "is the mortality rate due to infection (note, for the default parameters mortality is very high)"
+    },
+    {
+     "symbol": "K",
+     "description": "is the carrying capacity associated with the host populations"
+    },
+    {
+     "symbol": "X(0)",
+     "description": "is the initial number of susceptible hosts (rabbits)"
+    },
+    {
+     "symbol": "Y(0)",
+     "description": "is the initial number infectious hosts (rabbits)"
+    },
+    {
+     "symbol": "N(0)",
+     "description": "is the intital total population size"
+    }
+   ],
+   "requirements": "All parameters must be positive, α_1, β_1 ≤ 1, and X(0)+Y(0) ≤ N(0).",
+   "units": "days"
+  },
+  "6.1": {
+   "title": "SIR model with constant additive noise",
+   "parameters": [
+    {
+     "symbol": "β",
+     "description": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+     "symbol": "f",
+     "description": "amount of noise experienced in the transmission term"
+    },
+    {
+     "symbol": "ξ",
+     "description": "noise term which is generated as a function of the time step"
+    },
+    {
+     "symbol": "γ",
+     "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+     "symbol": "μ",
+     "description": "is the per capita birth and death rate"
+    },
+    {
+     "symbol": "X(0)",
+     "description": "is the initial number or density of susceptible individuals"
+    },
+    {
+     "symbol": "Y(0)",
+     "description": "is the initial number or density of infectious individuals"
+    },
+    {
+     "symbol": "N",
+     "description": "is the population size -- assumed to be constant"
+    }
+   ],
+   "requirements": "All parameters must be positive. Remember, X, Y and N all refer to numbers.A time step δt also has to be defined and this sets both the integration step and scales the noise term ξ.",
+   "units": "days"
+  },
+  "6.2": {
+   "title": "SIR model with scaled additive noise",
+   "parameters": [
+    {
+     "symbol": "β",
+     "description": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+     "symbol": "ξ_i",
+     "description": "a set of six noise terms which are generated as a function of the time step"
+    },
+    {
+     "symbol": "γ",
+     "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+     "symbol": "μ",
+     "description": "is the per capita death rate"
+    },
+    {
+     "symbol": "νN",
+     "description": "is the birth rate, which is assumed to be constant and equal to μN; therefore preventing extinction of the host population"
+    },
+    {
+     "symbol": "X(0)",
+     "description": "is the initial number or density of susceptible individuals"
+    },
+    {
+     "symbol": "Y(0)",
+     "description": "is the initial number or density of infectious individuals"
+    },
+    {
+     "symbol": "N",
+     "description": "is the population size -- assumed to be constant"
+    }
+   ],
+   "requirements": "All parameters must be positive. Remember, X, Y and N all refer to numbers.A time step δt also has to be defined and this sets both the integration step and scales the noise term ξ.",
+   "units": "days"
+  },
+  "6.3": {
+   "title": "SIR model with demographic stochasticity",
+   "parameters": [
+    {
+     "symbol": "β",
+     "description": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+     "symbol": "γ",
+     "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+     "symbol": "Y(0)",
+     "description": "is the initial number of infectious individuals"
+    },
+    {
+     "symbol": "N",
+     "description": "is the population size -- assumed to be constant"
+    }
+   ],
+   "requirements": "All parameters must be positive. Remember, Y and N both refer to numbers.",
+   "units": "days"
+  },
+  "6.4": {
+   "title": "SIR model with demographic stochasticity",
+   "parameters": [
+    {
+     "symbol": "β",
+     "description": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+     "symbol": "γ",
+     "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+     "symbol": "μ",
+     "description": "is the per capita death rate"
+    },
+    {
+     "symbol": "X(0)",
+     "description": "is the initial number or density of susceptible individuals"
+    },
+    {
+     "symbol": "Y(0)",
+     "description": "is the initial number or density of infectious individuals"
+    },
+    {
+     "symbol": "N",
+     "description": "is the population size -- assumed to be constant. We assume Z(0)=N-X(0)-Y(0)"
+    }
+   ],
+   "requirements": "All parameters must be positive. Remember, X, Y, Z and N all refer to integer numbers.",
+   "units": "days"
+  },
+  "6.5": {
+   "title": "SIR model with tau leap method",
+   "parameters": [
+    {
+     "symbol": "β",
+     "description": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+     "symbol": "γ",
+     "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+     "symbol": "μ",
+     "description": "is the per capita death rate"
+    },
+    {
+     "symbol": "τ",
+     "description": "is the time-step that is taken each time, which can potentially contain multiple Poisson distributed events"
+    },
+    {
+     "symbol": "X(0)",
+     "description": "is the initial number or density of susceptible individuals"
+    },
+    {
+     "symbol": "Y(0)",
+     "description": "is the initial number or density of infectious individuals"
+    },
+    {
+     "symbol": "N",
+     "description": "is the population size -- assumed to be constant. We assume Z(0)=N-X(0)-Y(0)"
+    }
+   ],
+   "requirements": "All parameters must be positive. Remember, X, Y, Z and N all refer to integer numbers.In addition we need to specify a time-step τ.",
+   "units": "days"
+  },
+  "6.6": {
+   "title": "SIR model with two types of imports",
+   "parameters": [
+    {
+     "symbol": "β",
+     "description": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+     "symbol": "γ",
+     "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+     "symbol": "μ",
+     "description": "is the per capita death rate"
+    },
+    {
+     "symbol": "ε",
+     "description": "is the import rate due to an external force of infection"
+    },
+    {
+     "symbol": "δ",
+     "description": "is the import rate due to infectious individuals immigrating into the population"
+    },
+    {
+     "symbol": "X(0)",
+     "description": "is the initial number or density of susceptible individuals"
+    },
+    {
+     "symbol": "Y(0)",
+     "description": "is the initial number or density of infectious individuals"
+    },
+    {
+     "symbol": "N",
+     "description": "is the population size -- assumed to be constant. We assume Z(0)=N-X(0)-Y(0)"
+    }
+   ],
+   "requirements": "All parameters must be positive. Remember, X, Y, Z and N all refer to integer numbers.",
+   "units": "days"
+  },
+  "7.1": {
+   "title": "SIR metapopulation model for animals",
+   "parameters": [
+    {
+     "symbol": "n",
+     "description": "is the number of subpopulations. Note that all parameters are vectors of size n, or matrices of size n × n"
+    },
+    {
+     "symbol": "β_i",
+     "description": "is the transmission rate for each subpopulation; β is a vector of length n"
+    },
+    {
+     "symbol": "γ_i",
+     "description": "is called the removal or recovery rate for each subpopulation; γ is a vector of length n"
+    },
+    {
+     "symbol": "ν_i",
+     "description": "is the total birth rate for each subpopulation; ν is a vector of length n"
+    },
+    {
+     "symbol": "μ_i",
+     "description": "is the per capita death rate for each subpopulation; μ is a vector of length n"
+    },
+    {
+     "symbol": "m_ij",
+     "description": "is the rate at which hosts migrate to subpopulation i from subpopulation j. m is a matrix of size n × n"
+    },
+    {
+     "symbol": "X_i(0)",
+     "description": "is the initial number or density of susceptible individuals in each subpopulation; X(0) is a vector of length n"
+    },
+    {
+     "symbol": "Y_i(0)",
+     "description": "is the initial number or density of infectious individuals in each subpopulation; Y(0) is a vector of length n"
+    }
+   ],
+   "requirements": "All parameters must be positive.",
+   "units": "days"
+  },
+  "7.2": {
+   "title": "SIR metapopulation model for humans",
+   "parameters": [
+    {
+     "symbol": "n",
+     "description": "is the number of sub-populations. Note that all parameters are vectors of size n, or matrices of size n × n"
+    },
+    {
+     "symbol": "β_i",
+     "description": "is the transmission rate for each subpopulation; β is a vector of length n"
+    },
+    {
+     "symbol": "γ_i",
+     "description": "is called the removal or recovery rate for each subpopulation; γ is a vector of length n"
+    },
+    {
+     "symbol": "ν_ij",
+     "description": "is the total birth rate for each spatial class; ν is a matrix of size n × n"
+    },
+    {
+     "symbol": "μ_ij",
+     "description": "is the per capita death rate for each spatial class; μ is a vector of length n"
+    },
+    {
+     "symbol": "l_ij",
+     "description": "is the rate at which individuals leave their home subpopulation j and commute to subpopulation i. l is a matrix of size n × n"
+    },
+    {
+     "symbol": "r_ij",
+     "description": "is the rate at which individuals return their home subpopulation j from being in subpopulation i. r is a matrix of size n × n"
+    },
+    {
+     "symbol": "X_ij(0)",
+     "description": "is the initial number of susceptible individuals in each spatial class; X(0) is a matrix of size n × n"
+    },
+    {
+     "symbol": "Y_ij(0)",
+     "description": "is the initial number of infectious individuals in each spatial class; Y(0) is a matrix of size n × n"
+    },
+    {
+     "symbol": "N_ij(0)",
+     "description": "is the initial number of individuals in each spatial class; N(0) is a matrix of size n × n"
+    }
+   ],
+   "requirements": "All parameters must be positive. It is also expected that the diagonal terms of the l and r matrices are all zero.",
+   "units": "days"
+  },
+  "7.3": {
+   "title": "Coupled-lattice model with commuter-like coupling",
+   "parameters": [
+    {
+     "symbol": "n",
+     "description": "is the size of the lattice, such that there are n × n subpopulations arranged in a 2D grid"
+    },
+    {
+     "symbol": "β",
+     "description": "is the transmission rate within the subpopulation"
+    },
+    {
+     "symbol": "γ",
+     "description": "is called the removal or recovery rate"
+    },
+    {
+     "symbol": "ν",
+     "description": "is the total birth rate into each subpopulation, throughout we assume that ν=μN"
+    },
+    {
+     "symbol": "μ",
+     "description": "is the per capita death rate ."
+    },
+    {
+     "symbol": "ρ",
+     "description": "is the rate at which individuals interact with their neighbouring environment. Note ρ measures interaction and hence can be due to movement of susceptibles or infected individuals"
+    },
+    {
+     "symbol": "X(0)",
+     "description": "is the initial number of susceptible individuals in a subpopulation"
+    },
+    {
+     "symbol": "nI",
+     "description": "is the number of subpopulations (randomly distributed) that contain infection"
+    },
+    {
+     "symbol": "Y(0)",
+     "description": "is the initial number of infectious individuals in a subpopulation that contains infection. Y(0)=0.001*X(0)"
+    },
+    {
+     "symbol": "N(0)",
+     "description": "is the initial number of individuals in a subpopulation."
+    }
+   ],
+   "requirements": "All parameters must be positive, and X(0)+Y(0)≤N(0). It is also expected that Σj ρji ≤ 1, hence ρ≤1/(number of neighbours)",
+   "units": "days"
+  },
+  "7.4": {
+   "title": "Forest fire model",
+   "parameters": [
+    {
+     "symbol": "N",
+     "description": "is the size of the lattice, such that there are N × N subpopulations arranged in a 2D grid"
+    },
+    {
+     "symbol": "τ",
+     "description": "is the transmission rate between neighbouring sites"
+    },
+    {
+     "symbol": "γ",
+     "description": "is called the removal or recovery rate"
+    },
+    {
+     "symbol": "ν",
+     "description": "is the birth rate, or the rate at which immunity wanes"
+    },
+    {
+     "symbol": "ε",
+     "description": "is the import rate into susceptible sites"
+    }
+   ],
+   "requirements": "All parameters must be positive.",
+   "units": "days"
+  },
+  "7.5": {
+   "title": "Individual based SIR model",
+   "parameters": [
+    {
+     "symbol": "Size",
+     "description": "is the length of the 2-D square in which simulations take place"
+    },
+    {
+     "symbol": "N",
+     "description": "is the population size, randomly distributed in 2-D"
+    },
+    {
+     "symbol": "β",
+     "description": "is the transmission rate which scales the spatial kernel"
+    },
+    {
+     "symbol": "α",
+     "description": "is the power-law decay associated with the spatial kernel"
+    },
+    {
+     "symbol": "γ",
+     "description": "is called the removal or recovery rate"
+    },
+    {
+     "symbol": "Y(0)",
+     "description": "is the number of initially infected individuals"
+    }
+   ],
+   "requirements": "All parameters must be positive.",
+   "units": "days"
+  },
+  "7.6": {
+   "title": "Individual based FMD model",
+   "parameters": [
+    {
+     "symbol": "Size",
+     "description": "is the length of the 2-D square in which simulations take place, measured in kilometers"
+    },
+    {
+     "symbol": "N",
+     "description": "is the population size, randomly distributed in 2-D"
+    },
+    {
+     "symbol": "s_l",
+     "description": "is the susceptiblity of species l. s_sheep = 1, s_cow = 10.5"
+    },
+    {
+     "symbol": "t_l",
+     "description": "is the transmissiblity of species l. t_sheep = 5.1 × 10^-7, t_cow = 7.7 × 10^-7"
+    },
+    {
+     "symbol": "Ring",
+     "description": "is the size of the ring cull (in km) around each reported farm"
+    },
+    {
+     "symbol": "Y(0)",
+     "description": "is the number of initially infected individuals"
+    }
+   ],
+   "requirements": "All parameters must be positive.",
+   "units": "days"
+  },
+  "7.7": {
+   "title": "SIS model on a network",
+   "parameters": [
+    {
+     "symbol": "N",
+     "description": "is the population size, randomly distributed in 2-D for visualisation purposes"
+    },
+    {
+     "symbol": "n",
+     "description": "is the average number of connections per individual in the population"
+    },
+    {
+     "symbol": "τ",
+     "description": "is the transmission rate across a contact"
+    },
+    {
+     "symbol": "γ",
+     "description": "is the recovery rate for infectious individuals"
+    },
+    {
+     "symbol": "Type",
+     "description": "is the type of network to be created , either 'Random', 'Lattice', 'SmallWorld' or 'Spatial'"
+    }
+   ],
+   "requirements": "All parameters must be positive.",
+   "units": ""
+  },
+  "7.8": {
+   "title": "Pairwise SIS approximation model",
+   "parameters": [
+    {
+     "symbol": "n",
+     "description": "is the number of connections per individual in the population"
+    },
+    {
+     "symbol": "τ",
+     "description": "is the transmission rate across a contact"
+    },
+    {
+     "symbol": "γ",
+     "description": "is the recovery rate for infectious individuals"
+    },
+    {
+     "symbol": "[Y](0)",
+     "description": "is the initial number of infected individuals in the population. Obviously [X](0)=N-[Y](0)"
+    },
+    {
+     "symbol": "[XY](0)",
+     "description": "is the initial number of X-Y pairs; we set [XY](0)=n[X][Y]/N"
+    },
+    {
+     "symbol": "N",
+     "description": "is the number of individuals in the population"
+    }
+   ],
+   "requirements": "All parameters must be positive.",
+   "units": ""
+  },
+  "8.1": {
+   "title": "SIR model with paediatric vaccination",
+   "parameters": [
+    {
+     "symbol": "p",
+     "description": "is the proportion of newborn individuals who are vaccinated"
+    },
+    {
+     "symbol": "β",
+     "description": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+     "symbol": "γ",
+     "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+     "symbol": "ν",
+     "description": "is the overall birth set. We set ν=μ to keep the population size constant"
+    },
+    {
+     "symbol": "μ",
+     "description": "is the per captia death rate"
+    },
+    {
+     "symbol": "t_V",
+     "description": "is the time at which the vaccination program is begun"
+    },
+    {
+     "symbol": "S(0)",
+     "description": "is the initial proportion of the population that are susceptible"
+    },
+    {
+     "symbol": "I(0)",
+     "description": "is the initial proportion of the population that are infectious"
+    }
+   ],
+   "requirements": "All parameters must be positive, S(0)+I(0) ≤ 1 and 0 ≤ p ≤ 1.",
+   "units": "days"
+  },
+  "8.2": {
+   "title": "SIR model with wildlife vaccination",
+   "parameters": [
+    {
+     "symbol": "v",
+     "description": "is the rate of random vaccination"
+    },
+    {
+     "symbol": "β",
+     "description": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+     "symbol": "γ",
+     "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+     "symbol": "ν",
+     "description": "is the overall birth set. We set ν=μ to keep the population size constant"
+    },
+    {
+     "symbol": "μ",
+     "description": "is the per captia death rate"
+    },
+    {
+     "symbol": "t_V",
+     "description": "is the time at which the vaccination program is begun"
+    },
+    {
+     "symbol": "S(0)",
+     "description": "is the initial proportion of the population that are susceptible"
+    },
+    {
+     "symbol": "I(0)",
+     "description": "is the initial proportion of the population that are infectious"
+    }
+   ],
+   "requirements": "All parameters must be positive, S(0)+I(0) ≤ 1.",
+   "units": "days"
+  },
+  "8.3": {
+   "title": "SIR model with pulsed vaccination",
+   "parameters": [
+    {
+     "symbol": "p_V",
+     "description": "is the proportion of the susceptible individuals that are vaccinated with each pulse"
+    },
+    {
+     "symbol": "T",
+     "description": "is the time between vaccination pulses"
+    },
+    {
+     "symbol": "β",
+     "description": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+     "symbol": "γ",
+     "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+     "symbol": "ν",
+     "description": "is the overall birth set. We set ν=μ to keep the population size constant"
+    },
+    {
+     "symbol": "μ",
+     "description": "is the per captia death rate"
+    },
+    {
+     "symbol": "t_V",
+     "description": "is the time at which the vaccination program is begun"
+    },
+    {
+     "symbol": "S(0)",
+     "description": "is the initial proportion of the population that are susceptible"
+    },
+    {
+     "symbol": "I(0)",
+     "description": "is the initial proportion of the population that are infectious"
+    }
+   ],
+   "requirements": "All parameters must be positive, S(0)+I(0) ≤ 1 and 0 ≤ p_V ≤ 1.",
+   "units": "days"
+  },
+  "8.4": {
+   "title": "SIR model with 2 risk classes and targeted vaccination",
+   "parameters": [
+    {
+     "symbol": "β",
+     "description": "is the matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+     "symbol": "γ",
+     "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+     "symbol": "μ_H",
+     "description": "is the birth rate for the high risk group. The proportion of the population in the high-risk group is μ_H/μ"
+    },
+    {
+     "symbol": "μ_L",
+     "description": "is the birth rate for the low risk group. The proportion of the population in the high-risk group is μ_L/μ"
+    },
+    {
+     "symbol": "μ",
+     "description": "is the per capita death rate and is equal to μ_H+μ_L"
+    },
+    {
+     "symbol": "p_H",
+     "description": "is the proportion of the high-risk group that are vaccinated at birth"
+    },
+    {
+     "symbol": "p_L",
+     "description": "is the proportion of the low-risk group that are vaccinated at birth"
+    },
+    {
+     "symbol": "t_V",
+     "description": "is the time at which the vaccination program is begun"
+    },
+    {
+     "symbol": "S_X(0)",
+     "description": "is the initial proportion of the population that are both susceptible and in risk group X"
+    },
+    {
+     "symbol": "I_X(0)",
+     "description": "is the initial proportion of the population that are both infectious and in risk group X"
+    }
+   ],
+   "requirements": "All parameters must be positive. n_H ≤ 1, I_H(0)≤ n_H, I_L(0)≤ (1-n_H), S_H(0)≤ n_H, S_L(0)≤ (1-n_H).",
+   "units": "years"
+  }
+ }
+}

@@ -4,7 +4,7 @@
   "title": "SIR model with wildlife vaccination",
   "chapter": "8. Controlling infectious diseases",
   "kind": "ode",
-  "description": "Random vaccination of susceptibles at rate v (0 until tV).",
+  "description": "Random vaccination of susceptibles at rate v (0 until t_V).",
   "tags": [
     "SIR",
     "vital_dynamics",
@@ -24,7 +24,10 @@
     "R": "recovered"
   },
   "accepts_modifiers": [],
-  "constraints": [],
+  "constraints": [
+    "All parameters must be positive, S(0)+I(0) ≤ 1."
+  ],
+  "units": "days",
   "references": [
     {
       "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 8.2: SIR model with wildlife vaccination.",
@@ -41,23 +44,59 @@
     "R"
   ],
   "parameters": {
-    "beta": "transmission rate",
-    "gamma": "recovery rate",
-    "mu": "per-capita death rate (= birth rate)",
-    "v": "vaccination rate of susceptibles (0 before tV)"
+    "mu": "is the per captia death rate",
+    "beta": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission",
+    "v": "is the rate of random vaccination",
+    "gamma": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
   },
   "ode": {
-    "dS": "mu - beta*S*I - mu*S - v*S",
-    "dI": "beta*S*I - gamma*I - mu*I",
-    "dR": "v*S + gamma*I - mu*R"
+    "dS": "mu - (beta*I + mu + v)*S",
+    "dI": "beta*S*I - (gamma + mu)*I",
+    "dR": "gamma*I + v*S - mu*R"
   },
+  "parameter_table": [
+    {
+      "symbol": "v",
+      "description": "is the rate of random vaccination"
+    },
+    {
+      "symbol": "β",
+      "description": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+      "symbol": "γ",
+      "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+      "symbol": "ν",
+      "description": "is the overall birth set. We set ν=μ to keep the population size constant"
+    },
+    {
+      "symbol": "μ",
+      "description": "is the per captia death rate"
+    },
+    {
+      "symbol": "t_V",
+      "description": "is the time at which the vaccination program is begun"
+    },
+    {
+      "symbol": "S(0)",
+      "description": "is the initial proportion of the population that are susceptible"
+    },
+    {
+      "symbol": "I(0)",
+      "description": "is the initial proportion of the population that are infectious"
+    }
+  ],
   "defaults": {
     "beta": 1.4246575342465753,
     "gamma": 0.14285714285714285,
     "mu": 0.000273972602739726,
     "v": 0.002,
-    "tV": 1825
+    "t_V": 1825
   },
-  "notes": [],
+  "notes": [
+    "The page's equations write the births as mu (its table: nu = mu)."
+  ],
   "verify_skip": []
 }

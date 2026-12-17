@@ -1,7 +1,7 @@
 {
   "name": "KR_2_6",
   "program": "2.6",
-  "title": "SEIR model",
+  "title": "The SEIR model, adding a latent period",
   "chapter": "2. Introduction to simple epidemic models",
   "kind": "ode",
   "description": "SIR with a latent (exposed, not yet infectious) class E, with births and deaths.",
@@ -36,11 +36,12 @@
     }
   },
   "constraints": [
-    "S(0) + E(0) + I(0) <= 1"
+    "All parameters must be positive, and S(0)+E(0)+I(0) ≤ 1."
   ],
+  "units": "days",
   "references": [
     {
-      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 2.6: SEIR model.",
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 2.6: The SEIR model, adding a latent period.",
       "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter2/program_2_6/"
     },
     {
@@ -55,25 +56,53 @@
     "R"
   ],
   "parameters": {
-    "beta": "transmission rate",
-    "gamma": "recovery rate (1/gamma = infectious period)",
-    "sigma": "rate from E to I (1/sigma = latent period)",
-    "mu": "per-capita death rate (= population birth rate)"
+    "mu": "is the per capita death rate, and the population level birth rate",
+    "beta": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission",
+    "sigma": "is the rate at which individuals move from the exposed to the infectious classes. Its reciprocal (1/σ) is the average latent (exposed) period",
+    "gamma": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
   },
   "ode": {
-    "dS": "mu - beta*S*I - mu*S",
-    "dE": "beta*S*I - sigma*E - mu*E",
-    "dI": "sigma*E - gamma*I - mu*I",
+    "dS": "mu - (beta*I + mu)*S",
+    "dE": "beta*S*I - (mu + sigma)*E",
+    "dI": "sigma*E - (mu + gamma)*I",
     "dR": "gamma*I - mu*R"
   },
+  "parameter_table": [
+    {
+      "symbol": "μ",
+      "description": "is the per capita death rate, and the population level birth rate"
+    },
+    {
+      "symbol": "β",
+      "description": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+      "symbol": "γ",
+      "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+      "symbol": "σ",
+      "description": "is the rate at which individuals move from the exposed to the infectious classes. Its reciprocal (1/σ) is the average latent (exposed) period"
+    },
+    {
+      "symbol": "S(0)",
+      "description": "is the initial proportion of the population that are susceptible"
+    },
+    {
+      "symbol": "E(0)",
+      "description": "is the initial proportion of the population that are exposed (infected but not infectious)"
+    },
+    {
+      "symbol": "I(0)",
+      "description": "is the initial proportion of the population that are infectious"
+    }
+  ],
   "defaults": {
     "mu": 3.913894324853229e-05,
     "beta": 1.4246575342465753,
     "sigma": 0.07142857142857142,
     "gamma": 0.14285714285714285
   },
-  "notes": [
-    "R is implicit in the code (R = 1 - S - E - I); written out here."
-  ],
+  "notes": [],
   "verify_skip": []
 }

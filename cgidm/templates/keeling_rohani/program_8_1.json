@@ -4,7 +4,7 @@
   "title": "SIR model with paediatric vaccination",
   "chapter": "8. Controlling infectious diseases",
   "kind": "ode",
-  "description": "A proportion p of newborns is vaccinated into R. p = 0 until tV.",
+  "description": "A proportion p of newborns is vaccinated into R. p = 0 until t_V.",
   "tags": [
     "SIR",
     "vital_dynamics",
@@ -16,7 +16,8 @@
     "demography": "births_deaths",
     "interventions": [
       "newborn_vaccination"
-    ]
+    ],
+    "transmission_scaling": "density"
   },
   "roles": {
     "S": "susceptible",
@@ -25,8 +26,9 @@
   },
   "accepts_modifiers": [],
   "constraints": [
-    "0 <= p <= 1"
+    "All parameters must be positive, S(0)+I(0) ≤ 1 and 0 ≤ p ≤ 1."
   ],
+  "units": "days",
   "references": [
     {
       "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 8.1: SIR model with paediatric vaccination.",
@@ -43,23 +45,65 @@
     "R"
   ],
   "parameters": {
-    "beta": "transmission rate",
-    "gamma": "recovery rate",
-    "mu": "per-capita death rate (= birth rate)",
-    "p": "proportion of newborns vaccinated (0 before tV)"
+    "nu": "is the overall birth set. We set ν=μ to keep the population size constant",
+    "p": "is the proportion of newborn individuals who are vaccinated",
+    "beta": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission",
+    "mu": "is the per captia death rate",
+    "gamma": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
   },
   "ode": {
-    "dS": "mu*(1 - p) - beta*S*I - mu*S",
-    "dI": "beta*S*I - gamma*I - mu*I",
-    "dR": "mu*p + gamma*I - mu*R"
+    "dS": "nu*(1 - p) - beta*S*I - mu*S",
+    "dI": "beta*S*I - (gamma + mu)*I",
+    "dR": "gamma*I + nu*p - mu*R"
   },
+  "parameter_table": [
+    {
+      "symbol": "p",
+      "description": "is the proportion of newborn individuals who are vaccinated"
+    },
+    {
+      "symbol": "β",
+      "description": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+      "symbol": "γ",
+      "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+      "symbol": "ν",
+      "description": "is the overall birth set. We set ν=μ to keep the population size constant"
+    },
+    {
+      "symbol": "μ",
+      "description": "is the per captia death rate"
+    },
+    {
+      "symbol": "t_V",
+      "description": "is the time at which the vaccination program is begun"
+    },
+    {
+      "symbol": "S(0)",
+      "description": "is the initial proportion of the population that are susceptible"
+    },
+    {
+      "symbol": "I(0)",
+      "description": "is the initial proportion of the population that are infectious"
+    }
+  ],
+  "nonconserved": [
+    "nu",
+    "mu"
+  ],
   "defaults": {
     "beta": 1.3076923076923077,
     "gamma": 0.07692307692307693,
     "mu": 3.913894324853229e-05,
+    "nu": 3.913894324853229e-05,
     "p": 0.95,
-    "tV": 36500
+    "t_V": 36500
   },
-  "notes": [],
+  "notes": [
+    "The code writes the births as mu (the page: nu = mu)."
+  ],
   "verify_skip": []
 }

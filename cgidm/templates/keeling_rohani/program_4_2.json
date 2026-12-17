@@ -4,7 +4,7 @@
   "title": "Partial immunity model that cycles",
   "chapter": "4. Multi-pathogen / multi-host models",
   "kind": "ode",
-  "description": "Four strains on a circle. Infection with a strain gives partial immunity (reduced transmission a) to its two neighbours. Status-based: S_i is fully susceptible to strain i, P_i partially susceptible, and lam_i the force of infection of strain i.",
+  "description": "n strains on a circle; c_ij = 1 if i = j or i and j are neighbours. Infection with a strain gives partial immunity (reduced transmission a) to its neighbours. Status-based: S_i is susceptible to strain i, P_i partially immune, R_i immune, lam_i the force of infection of strain i. Instantiated with the code's n = 4.",
   "tags": [
     "multi_strain",
     "partial_immunity",
@@ -24,13 +24,20 @@
     "P_2": "partially_susceptible",
     "P_3": "partially_susceptible",
     "P_4": "partially_susceptible",
+    "R_1": "recovered",
+    "R_2": "recovered",
+    "R_3": "recovered",
+    "R_4": "recovered",
     "lam_1": "force_of_infection",
     "lam_2": "force_of_infection",
     "lam_3": "force_of_infection",
     "lam_4": "force_of_infection"
   },
   "accepts_modifiers": [],
-  "constraints": [],
+  "constraints": [
+    "All parameters must be positive and it is generally assumed that a<1."
+  ],
+  "units": "days",
   "references": [
     {
       "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 4.2: Partial immunity model that cycles.",
@@ -50,40 +57,87 @@
     "P_2",
     "P_3",
     "P_4",
+    "R_1",
+    "R_2",
+    "R_3",
+    "R_4",
     "lam_1",
     "lam_2",
     "lam_3",
     "lam_4"
   ],
   "parameters": {
-    "beta": "transmission rate (all strains)",
-    "gamma": "recovery rate (all strains)",
-    "mu": "per-capita death rate",
-    "a": "modified transmission under partial immunity (a < 1)"
+    "mu": "is the per capita death rate",
+    "beta": "is the transmission rate (the same for all strains)",
+    "a": "is the modified transmission rate due to partial immunity",
+    "gamma": "is the recovery rate (the same for all strains)"
   },
   "ode": {
-    "dS_1": "mu - S_1*(lam_1 + lam_4 + lam_2) - mu*S_1",
+    "dS_1": "mu - S_1*(lam_4 + lam_1 + lam_2) - mu*S_1",
     "dP_1": "S_1*(lam_4 + lam_2) - P_1*lam_1 - mu*P_1",
+    "dR_1": "(S_1 + P_1)*lam_1 - mu*R_1",
     "dlam_1": "beta*(S_1 + a*P_1)*lam_1 - gamma*lam_1 - mu*lam_1",
-    "dS_2": "mu - S_2*(lam_2 + lam_1 + lam_3) - mu*S_2",
+    "dS_2": "mu - S_2*(lam_1 + lam_2 + lam_3) - mu*S_2",
     "dP_2": "S_2*(lam_1 + lam_3) - P_2*lam_2 - mu*P_2",
+    "dR_2": "(S_2 + P_2)*lam_2 - mu*R_2",
     "dlam_2": "beta*(S_2 + a*P_2)*lam_2 - gamma*lam_2 - mu*lam_2",
-    "dS_3": "mu - S_3*(lam_3 + lam_2 + lam_4) - mu*S_3",
+    "dS_3": "mu - S_3*(lam_2 + lam_3 + lam_4) - mu*S_3",
     "dP_3": "S_3*(lam_2 + lam_4) - P_3*lam_3 - mu*P_3",
+    "dR_3": "(S_3 + P_3)*lam_3 - mu*R_3",
     "dlam_3": "beta*(S_3 + a*P_3)*lam_3 - gamma*lam_3 - mu*lam_3",
-    "dS_4": "mu - S_4*(lam_4 + lam_3 + lam_1) - mu*S_4",
+    "dS_4": "mu - S_4*(lam_3 + lam_4 + lam_1) - mu*S_4",
     "dP_4": "S_4*(lam_3 + lam_1) - P_4*lam_4 - mu*P_4",
+    "dR_4": "(S_4 + P_4)*lam_4 - mu*R_4",
     "dlam_4": "beta*(S_4 + a*P_4)*lam_4 - gamma*lam_4 - mu*lam_4"
   },
+  "parameter_table": [
+    {
+      "symbol": "n",
+      "description": "is the number of strains"
+    },
+    {
+      "symbol": "β",
+      "description": "is the transmission rate (the same for all strains)"
+    },
+    {
+      "symbol": "γ",
+      "description": "is the recovery rate (the same for all strains)"
+    },
+    {
+      "symbol": "μ",
+      "description": "is the per capita death rate"
+    },
+    {
+      "symbol": "a",
+      "description": "is the modified transmission rate due to partial immunity"
+    },
+    {
+      "symbol": "cij",
+      "description": "is the localised conferance of immunity. It is assumed that cij=1 if i=j or i and j are neighbours, otherwise cij=0"
+    },
+    {
+      "symbol": "Si(0)",
+      "description": "is the initial proportion of the population that are susceptible to strain i"
+    },
+    {
+      "symbol": "Pi(0)",
+      "description": "is the initial proportion of the population that are partially immune to strain i"
+    },
+    {
+      "symbol": "λi(0)",
+      "description": "is the initial force of infection due to strain i"
+    }
+  ],
   "defaults": {
-    "N": 4,
+    "n": 4,
     "beta": 40,
     "gamma": 9.98,
     "mu": 0.02,
     "a": 0.4
   },
   "notes": [
-    "lam_i (force of infection) is a state variable, not a population class, and S_i/P_i overlap across strains, so flows are not conserved."
+    "The code does not integrate R_i (it is not needed for the dynamics); the page's dR_i is included here.",
+    "lam_i (force of infection) is a state variable, not a population class, and S_i/P_i/R_i overlap across strains, so flows are not conserved."
   ],
   "verify_skip": [
     "conservation"

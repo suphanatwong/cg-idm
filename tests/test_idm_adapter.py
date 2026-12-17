@@ -110,3 +110,12 @@ def test_unmet_route_reported_as_gap(state):
     sel = out["structure_selection"]
     if sel["template"] not in ("basic/vector_host", "keeling_rohani/program_4_4"):
         assert "transmission_route" in [g["facet"] for g in sel["gaps"]]
+
+
+def test_parameter_effect_in_idm_mapping(state):
+    """Masking (reducesParam beta) becomes eff_masking on every contact parameter."""
+    ms = modal_structure_agent(state, use_llm=False)["model_structure"]
+    mask = next(x for x in ms["interventionMapping"] if x["intervention"] == "Masking")
+    assert "eff_masking" in mask["paramOverrides"]
+    assert all("eff_masking" in o for o in ms["odes"] if o.startswith("dS_"))
+    assert ms["verificationIssues"] == []

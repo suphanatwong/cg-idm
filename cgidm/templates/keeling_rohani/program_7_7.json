@@ -21,7 +21,10 @@
     "I": "infectious"
   },
   "accepts_modifiers": [],
-  "constraints": [],
+  "constraints": [
+    "All parameters must be positive."
+  ],
+  "units": "",
   "references": [
     {
       "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 7.7: SIS model on a network.",
@@ -37,13 +40,35 @@
     "I"
   ],
   "parameters": {
-    "tau": "transmission rate across a contact",
-    "gamma": "recovery rate",
-    "n": "average number of contacts",
-    "N": "population size",
-    "Type": "network type: Random | Lattice | SmallWorld | Spatial"
+    "tau": "is the transmission rate across a contact",
+    "gamma": "is the recovery rate for infectious individuals",
+    "n": "is the average number of connections per individual in the population",
+    "N": "is the population size, randomly distributed in 2-D for visualisation purposes",
+    "Type": "is the type of network to be created , either 'Random', 'Lattice', 'SmallWorld' or 'Spatial'"
   },
   "ode": null,
+  "parameter_table": [
+    {
+      "symbol": "N",
+      "description": "is the population size, randomly distributed in 2-D for visualisation purposes"
+    },
+    {
+      "symbol": "n",
+      "description": "is the average number of connections per individual in the population"
+    },
+    {
+      "symbol": "τ",
+      "description": "is the transmission rate across a contact"
+    },
+    {
+      "symbol": "γ",
+      "description": "is the recovery rate for infectious individuals"
+    },
+    {
+      "symbol": "Type",
+      "description": "is the type of network to be created , either 'Random', 'Lattice', 'SmallWorld' or 'Spatial'"
+    }
+  ],
   "defaults": {},
   "notes": [
     "Not an ODE system; no `ode`."

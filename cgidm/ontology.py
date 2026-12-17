@@ -44,13 +44,15 @@ FACETS: dict[str, dict[str, Any]] = {
                              "default": "homogeneous", "weight": 6},
     # Pathogen
     "strains": {"values": ["single", "multi"], "default": "single", "weight": 6},
-    # Control. The first four add compartments (deterministic modifiers exist for them);
-    # the rest are published-model variants. Interventions that only change a parameter
-    # (masks, distancing) are not structural and are not listed.
+    # Control. vaccination, prophylaxis, treatment, quarantine and newborn_vaccination
+    # have deterministic modifiers; the rest are published-model variants. Interventions
+    # that only change a parameter (masks, distancing) are not structural and not listed.
+    # Weight 4 (above a latent period): an intervention the LLM must add is a new mechanism
+    # (flows, parameters, often timing) that small models get wrong or drop.
     "interventions": {"values": ["vaccination", "prophylaxis", "treatment", "quarantine",
                                  "newborn_vaccination", "random_vaccination",
                                  "pulse_vaccination", "targeted_vaccination", "culling"],
-                      "default": [], "set": True, "weight": 2},
+                      "default": [], "set": True, "weight": 4},
     # Outcomes that need their own compartment
     "outcomes": {"values": ["hospitalization", "death"], "default": [], "set": True,
                  "weight": 2},
@@ -64,6 +66,8 @@ ROLES = {
     "removed",            # removed by control (e.g. culled)
     "vaccinated", "prophylactic", "treated", "quarantined", "hospitalized",
     "dead",               # absorbing: no births or natural deaths
+    "convalescent",       # recovered from infection but not yet immune (K&R 4.3 C_i)
+    "total",              # population total tracked as a state variable (K&R 5.4 N)
 }
 
 

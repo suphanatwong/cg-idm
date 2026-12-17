@@ -4,7 +4,7 @@
   "title": "Rabbit Hemorrhagic Disease model",
   "chapter": "5. Temporally forced models",
   "kind": "ode",
-  "description": "Rabbit population in numbers with seasonal births and transmission, density-dependent deaths (carrying capacity K), infection-induced mortality and density-dependent transmission. N = X + Y + Z.",
+  "description": "Rabbit population in numbers (X, Y and total N) with seasonal births alpha(t) and transmission beta(t), density-dependent deaths N/K (carrying capacity K), infection-induced mortality m and density-dependent transmission.",
   "tags": [
     "SIR",
     "vital_dynamics",
@@ -27,12 +27,13 @@
   "roles": {
     "X": "susceptible",
     "Y": "infectious",
-    "Z": "recovered"
+    "N": "total"
   },
   "accepts_modifiers": [],
   "constraints": [
-    "b_1, beta_1 <= 1"
+    "All parameters must be positive, α_1, β_1 ≤ 1, and X(0)+Y(0) ≤ N(0)."
   ],
+  "units": "days",
   "references": [
     {
       "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 5.4: Rabbit Hemorrhagic Disease model.",
@@ -46,38 +47,96 @@
   "compartments": [
     "X",
     "Y",
-    "Z"
+    "N"
   ],
   "parameters": {
-    "beta_0": "mean transmission rate",
-    "beta_1": "amplitude of seasonal transmission",
-    "b_0": "mean per-capita birth rate (K&R alpha_0)",
-    "b_1": "amplitude of birth forcing (K&R alpha_1)",
-    "omega": "forcing frequency (2*pi/365)",
-    "gamma": "recovery rate",
-    "mu": "per-capita death rate",
-    "alpha": "infection-induced mortality rate (K&R m)",
-    "mu_K": "density-dependent death coefficient, 1/K (K = carrying capacity)"
+    "alpha_0": "is the mean birth rate",
+    "alpha_1": "is the amplitude of sinuoidal forcing for the birth rate",
+    "omega": "is the frequency of the oscillations. We set ω=2π/365, such that oscillations are annual.",
+    "beta_0": "is the mean transmission rate",
+    "beta_1": "is the amplitude of sinuoidal forcing",
+    "mu": "is the per capita death rate, and the population level birth rate",
+    "K": "is the carrying capacity associated with the host populations",
+    "gamma": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period",
+    "m": "is the mortality rate due to infection (note, for the default parameters mortality is very high)"
   },
   "ode": {
-    "dX": "b_0*(1 + b_1*sin(omega*t))*N - beta_0*(1 + beta_1*sin(omega*t))*X*Y - (mu + mu_K*N)*X",
-    "dY": "beta_0*(1 + beta_1*sin(omega*t))*X*Y - (mu + alpha + gamma + mu_K*N)*Y",
-    "dZ": "gamma*Y - (mu + mu_K*N)*Z"
+    "dX": "alpha_0*(1 + alpha_1*sin(omega*t))*N - beta_0*(1 + beta_1*sin(omega*t))*X*Y - (mu + N/K)*X",
+    "dY": "beta_0*(1 + beta_1*sin(omega*t))*X*Y - (gamma + m + mu + N/K)*Y",
+    "dN": "(alpha_0*(1 + alpha_1*sin(omega*t)) - mu - N/K)*N - m*Y"
   },
+  "parameter_table": [
+    {
+      "symbol": "β_0",
+      "description": "is the mean transmission rate"
+    },
+    {
+      "symbol": "β_1",
+      "description": "is the amplitude of sinuoidal forcing"
+    },
+    {
+      "symbol": "α_0",
+      "description": "is the mean birth rate"
+    },
+    {
+      "symbol": "α_1",
+      "description": "is the amplitude of sinuoidal forcing for the birth rate"
+    },
+    {
+      "symbol": "ω",
+      "description": "is the frequency of the oscillations. We set ω=2π/365, such that oscillations are annual."
+    },
+    {
+      "symbol": "γ",
+      "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+      "symbol": "μ",
+      "description": "is the per capita death rate, and the population level birth rate"
+    },
+    {
+      "symbol": "m",
+      "description": "is the mortality rate due to infection (note, for the default parameters mortality is very high)"
+    },
+    {
+      "symbol": "K",
+      "description": "is the carrying capacity associated with the host populations"
+    },
+    {
+      "symbol": "X(0)",
+      "description": "is the initial number of susceptible hosts (rabbits)"
+    },
+    {
+      "symbol": "Y(0)",
+      "description": "is the initial number infectious hosts (rabbits)"
+    },
+    {
+      "symbol": "N(0)",
+      "description": "is the intital total population size"
+    }
+  ],
+  "nonconserved": [
+    "alpha_0",
+    "mu",
+    "m",
+    "K"
+  ],
   "defaults": {
     "beta_0": 0.936,
     "beta_1": 0.1,
     "gamma": 0.025,
-    "b_0": 0.02,
-    "b_1": 0.1,
+    "alpha_0": 0.02,
+    "alpha_1": 0.1,
     "mu": 0.01,
-    "alpha": 0.475,
-    "mu_K": 0.0001,
+    "m": 0.475,
+    "K": 10000.0,
     "omega": "2*pi/365"
   },
   "notes": [
-    "The code tracks (X, Y, N); Z = N - X - Y is used instead, with dZ = dN - dX - dY.",
-    "Renamed alpha_i -> b_i, m -> alpha, 1/K -> mu_K."
+    "The page's dN includes a -gamma*N term; recovery does not change the population size and the code has no such term, so it is left out.",
+    "N is the total population (a state variable), so the ODEs do not sum to zero flow; recovered Z = N - X - Y."
   ],
-  "verify_skip": []
+  "verify_skip": [
+    "conservation"
+  ]
 }

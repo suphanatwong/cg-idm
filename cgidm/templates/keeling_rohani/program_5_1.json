@@ -24,9 +24,9 @@
   },
   "accepts_modifiers": [],
   "constraints": [
-    "beta_1 <= 1",
-    "S(0) + I(0) <= 1"
+    "All parameters must be positive, β_1 ≤ 1, and S(0)+I(0) ≤ 1."
   ],
+  "units": "days",
   "references": [
     {
       "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 5.1: SIR model with sinusoidal forcing.",
@@ -43,17 +43,47 @@
     "R"
   ],
   "parameters": {
-    "beta_0": "mean transmission rate",
-    "beta_1": "amplitude of seasonal forcing",
-    "gamma": "recovery rate",
-    "mu": "per-capita death rate (= birth rate)",
-    "omega": "forcing frequency (2*pi/365: annual)"
+    "mu": "is the per capita death rate, and the population level birth rate",
+    "beta_0": "is the mean transmission rate",
+    "beta_1": "is the amplitude of sinuoidal forcing",
+    "omega": "is the frequency of the oscillations. We set ω=2π/365, such that oscillations are annual",
+    "gamma": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
   },
   "ode": {
     "dS": "mu - beta_0*(1 + beta_1*sin(omega*t))*S*I - mu*S",
-    "dI": "beta_0*(1 + beta_1*sin(omega*t))*S*I - mu*I - gamma*I",
+    "dI": "beta_0*(1 + beta_1*sin(omega*t))*S*I - gamma*I - mu*I",
     "dR": "gamma*I - mu*R"
   },
+  "parameter_table": [
+    {
+      "symbol": "β_0",
+      "description": "is the mean transmission rate"
+    },
+    {
+      "symbol": "β_1",
+      "description": "is the amplitude of sinuoidal forcing"
+    },
+    {
+      "symbol": "ω",
+      "description": "is the frequency of the oscillations. We set ω=2π/365, such that oscillations are annual"
+    },
+    {
+      "symbol": "μ",
+      "description": "is the per capita death rate, and the population level birth rate"
+    },
+    {
+      "symbol": "γ",
+      "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+      "symbol": "S(0)",
+      "description": "is the initial proportion of the population that are susceptible"
+    },
+    {
+      "symbol": "I(0)",
+      "description": "is the initial proportion of the population that are infectious"
+    }
+  ],
   "defaults": {
     "beta_0": 1.3076923076923077,
     "beta_1": 0.1,
@@ -61,6 +91,8 @@
     "mu": 5.479452054794521e-05,
     "omega": "2*pi/365"
   },
-  "notes": [],
+  "notes": [
+    "The page gives no equation for R (R = 1 - S - I); it is written out here."
+  ],
   "verify_skip": []
 }

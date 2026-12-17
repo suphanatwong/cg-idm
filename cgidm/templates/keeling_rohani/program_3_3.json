@@ -4,7 +4,7 @@
   "title": "SIR model with children and adults",
   "chapter": "3. Host heterogeneities",
   "kind": "ode",
-  "description": "Two age classes, children (C) and adults (A). Children are born at rate f, mature at rate l_C, and the two classes mix through a 2x2 transmission matrix.",
+  "description": "Two age classes, children (C) and adults (A). Children are born at rate nu, mature at rate l_C, and the two classes mix through a 2x2 transmission matrix.",
   "tags": [
     "SIR",
     "age_structure",
@@ -24,7 +24,10 @@
     "R_A": "recovered"
   },
   "accepts_modifiers": [],
-  "constraints": [],
+  "constraints": [
+    "All parameters must be positive, S_C(0) + I_C(0)≤ n_C, and S_A(0) + I_A(0)≤ n_A = 1- n_C."
+  ],
+  "units": "years",
   "references": [
     {
       "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 3.3: SIR model with children and adults.",
@@ -44,24 +47,75 @@
     "R_A"
   ],
   "parameters": {
-    "beta_CC": "transmission rate, child to child",
-    "beta_CA": "to children from adults",
-    "beta_AC": "to adults from children",
-    "beta_AA": "transmission rate, adult to adult",
-    "gamma": "recovery rate",
-    "l_C": "rate children mature into adults",
-    "mu_C": "death rate, children",
-    "mu_A": "death rate, adults",
-    "f": "birth rate into the child class (K&R nu = (l_C + mu_A)*n_C)"
+    "nu": "is the birth rate into the childhood class. This is not defined explicitly but calculated as: ν = (l_C+μ_A) n_C",
+    "beta_CC": "is the matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_CC)",
+    "beta_CA": "is the matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_CA)",
+    "mu_C": "is the death rate in the childhood group",
+    "l_C": "is the rate at which children mature and move into the adult age class",
+    "gamma": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period",
+    "beta_AC": "is the matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_AC)",
+    "beta_AA": "is the matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_AA)",
+    "mu_A": "is the death rate in the adult group"
   },
   "ode": {
-    "dS_C": "f - (beta_CC*I_C + beta_CA*I_A)*S_C - mu_C*S_C - l_C*S_C",
-    "dI_C": "(beta_CC*I_C + beta_CA*I_A)*S_C - gamma*I_C - mu_C*I_C - l_C*I_C",
+    "dS_C": "nu - S_C*(beta_CC*I_C + beta_CA*I_A) - mu_C*S_C - l_C*S_C",
+    "dI_C": "S_C*(beta_CC*I_C + beta_CA*I_A) - gamma*I_C - mu_C*I_C - l_C*I_C",
     "dR_C": "gamma*I_C - mu_C*R_C - l_C*R_C",
-    "dS_A": "l_C*S_C - (beta_AC*I_C + beta_AA*I_A)*S_A - mu_A*S_A",
-    "dI_A": "l_C*I_C + (beta_AC*I_C + beta_AA*I_A)*S_A - gamma*I_A - mu_A*I_A",
+    "dS_A": "l_C*S_C - S_A*(beta_AC*I_C + beta_AA*I_A) - mu_A*S_A",
+    "dI_A": "l_C*I_C + S_A*(beta_AC*I_C + beta_AA*I_A) - gamma*I_A - mu_A*I_A",
     "dR_A": "l_C*R_C + gamma*I_A - mu_A*R_A"
   },
+  "parameter_table": [
+    {
+      "symbol": "β",
+      "description": "is the matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+      "symbol": "γ",
+      "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+      "symbol": "l_C",
+      "description": "is the rate at which children mature and move into the adult age class"
+    },
+    {
+      "symbol": "n_C",
+      "description": "is the proportion of the population that are in the childhood group. This is not defined explicitly but calculated as: n_C = μ_A/(l_C+μ_A)"
+    },
+    {
+      "symbol": "μ_C",
+      "description": "is the death rate in the childhood group"
+    },
+    {
+      "symbol": "μ_A",
+      "description": "is the death rate in the adult group"
+    },
+    {
+      "symbol": "ν",
+      "description": "is the birth rate into the childhood class. This is not defined explicitly but calculated as: ν = (l_C+μ_A) n_C"
+    },
+    {
+      "symbol": "S_C(0)",
+      "description": "is the initial proportion of the population that are both susceptible and in the childhood group"
+    },
+    {
+      "symbol": "I_C(0)",
+      "description": "is the initial proportion of the population that are both infectious and in the childhood group"
+    },
+    {
+      "symbol": "S_A(0)",
+      "description": "is the initial proportion of the population that are both susceptible and in the adult group"
+    },
+    {
+      "symbol": "I_A(0)",
+      "description": "is the initial proportion of the population that are both infectious and in the adult group"
+    }
+  ],
+  "nonconserved": [
+    "nu",
+    "mu_C",
+    "mu_A"
+  ],
   "defaults": {
     "l_C": 0.066667,
     "mu_C": 0.0,
@@ -70,11 +124,13 @@
     "beta_AC": 10,
     "beta_CA": 10,
     "beta_AA": 20,
-    "gamma": 10
+    "gamma": 10,
+    "nu": "(l_C + mu_A)*n_C",
+    "n_C": "mu_A/(l_C + mu_A)"
   },
   "notes": [
-    "As printed, the code's dI_A omits the l_C*I_C maturation inflow, while dS_A includes l_C*S_C. Maturation is added to I_A here, and R_C/R_A are written out, so that flows balance.",
-    "Births renamed nu -> f."
+    "The page gives no equations for R_C and R_A; they are written out here (moving with the children like S and I).",
+    "The code's dI_A omits the l_C*I_C maturation inflow that the page's equation has; the page is followed."
   ],
   "verify_skip": []
 }

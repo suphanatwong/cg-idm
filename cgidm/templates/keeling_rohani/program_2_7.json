@@ -1,7 +1,7 @@
 {
   "name": "KR_2_7",
   "program": "2.7",
-  "title": "SIR model with carrier state",
+  "title": "The SIR model with a carrier state",
   "chapter": "2. Introduction to simple epidemic models",
   "kind": "ode",
   "description": "A proportion q of recovering acute infections become chronic carriers C, who transmit at a reduced relative rate epsilon and recover at rate Gamma.",
@@ -37,11 +37,12 @@
     }
   },
   "constraints": [
-    "S(0) + I(0) + C(0) <= 1"
+    "All parameters must be positive, and S(0)+I(0)+C(0) ≤ 1."
   ],
+  "units": "days",
   "references": [
     {
-      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 2.7: SIR model with carrier state.",
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 2.7: The SIR model with a carrier state.",
       "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter2/program_2_7/"
     },
     {
@@ -56,19 +57,57 @@
     "R"
   ],
   "parameters": {
-    "beta": "transmission rate",
-    "gamma": "recovery rate (1/gamma = infectious period)",
-    "mu": "per-capita death rate (= population birth rate)",
-    "epsilon": "relative transmission from carriers compared with I",
-    "q": "proportion of infections that become carriers",
-    "Gamma": "carrier recovery rate (1/Gamma = carrier duration)"
+    "mu": "is the per capita death rate, and the population level birth rate",
+    "beta": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission",
+    "epsilon": "is the proportion reduction in transmission from carriers compared to standard infectious individuals",
+    "gamma": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period",
+    "q": "is the proportion of infected individuals that become carriers rather than fully recover",
+    "Gamma": "is the recovery rate associated with carriers; hence the reciprocal (1/Γ) is the average time an individual is in the carrier class"
   },
   "ode": {
-    "dS": "mu - beta*S*(I + epsilon*C) - mu*S",
-    "dI": "beta*S*(I + epsilon*C) - gamma*I - mu*I",
-    "dC": "q*gamma*I - Gamma*C - mu*C",
-    "dR": "(1 - q)*gamma*I + Gamma*C - mu*R"
+    "dS": "mu - (beta*I + epsilon*beta*C)*S - mu*S",
+    "dI": "(beta*I + epsilon*beta*C)*S - gamma*I - mu*I",
+    "dC": "gamma*q*I - Gamma*C - mu*C",
+    "dR": "gamma*(1 - q)*I + Gamma*C - mu*R"
   },
+  "parameter_table": [
+    {
+      "symbol": "μ",
+      "description": "is the per capita death rate, and the population level birth rate"
+    },
+    {
+      "symbol": "β",
+      "description": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+      "symbol": "γ",
+      "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+      "symbol": "ε",
+      "description": "is the proportion reduction in transmission from carriers compared to standard infectious individuals"
+    },
+    {
+      "symbol": "q",
+      "description": "is the proportion of infected individuals that become carriers rather than fully recover"
+    },
+    {
+      "symbol": "Γ",
+      "description": "is the recovery rate associated with carriers; hence the reciprocal (1/Γ) is the average time an individual is in the carrier class"
+    },
+    {
+      "symbol": "S(0)",
+      "description": "is the initial proportion of the population that are susceptible"
+    },
+    {
+      "symbol": "I(0)",
+      "description": "is the initial proportion of the population that are infectious"
+    },
+    {
+      "symbol": "C(0)",
+      "description": "is the initial proportion of the population that are carriers"
+    }
+  ],
   "defaults": {
     "beta": 0.2,
     "epsilon": 0.1,
@@ -77,8 +116,6 @@
     "mu": 5.479452054794521e-05,
     "q": 0.4
   },
-  "notes": [
-    "R is implicit in the code; written out here."
-  ],
+  "notes": [],
   "verify_skip": []
 }

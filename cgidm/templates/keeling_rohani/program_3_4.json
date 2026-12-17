@@ -36,7 +36,10 @@
     "R_4": "recovered"
   },
   "accepts_modifiers": [],
-  "constraints": [],
+  "constraints": [
+    "All parameters must be positive, S_i(0) + E_i(0) + I_i(0) ≤ n_i for each age group."
+  ],
+  "units": "days",
   "references": [
     {
       "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 3.4: SEIR model with 4 age groups and yearly aging.",
@@ -66,56 +69,117 @@
     "R_4"
   ],
   "parameters": {
-    "beta_11": "transmission rate to age group 1 from age group 1",
-    "beta_12": "transmission rate to age group 1 from age group 2",
-    "beta_13": "transmission rate to age group 1 from age group 3",
-    "beta_14": "transmission rate to age group 1 from age group 4",
-    "beta_21": "transmission rate to age group 2 from age group 1",
-    "beta_22": "transmission rate to age group 2 from age group 2",
-    "beta_23": "transmission rate to age group 2 from age group 3",
-    "beta_24": "transmission rate to age group 2 from age group 4",
-    "beta_31": "transmission rate to age group 3 from age group 1",
-    "beta_32": "transmission rate to age group 3 from age group 2",
-    "beta_33": "transmission rate to age group 3 from age group 3",
-    "beta_34": "transmission rate to age group 3 from age group 4",
-    "beta_41": "transmission rate to age group 4 from age group 1",
-    "beta_42": "transmission rate to age group 4 from age group 2",
-    "beta_43": "transmission rate to age group 4 from age group 3",
-    "beta_44": "transmission rate to age group 4 from age group 4",
-    "sigma": "rate from E to I (1/sigma = latent period)",
-    "gamma": "recovery rate (1/gamma = infectious period)",
-    "mu_4": "death rate (only adults, group 4, die)",
-    "f": "birth rate into age group 1 (K&R nu_1*n_4: only adults give birth)"
+    "nu_1": "is the birth rate into the childhood class; it is assumed only adults give birth (this parameter: ν_1)",
+    "n_4": "proportion of the population in age group 4 (adults), 55/75 (not in the website's parameter table; from the program code)",
+    "beta_11": "is the matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_11)",
+    "beta_12": "is the matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_12)",
+    "beta_13": "is the matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_13)",
+    "beta_14": "is the matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_14)",
+    "mu_1": "is the death rate in each age group; it is assumed that only adults die (this parameter: μ_1)",
+    "sigma": "is the rate at which individuals move from the exposed to the infectious classes. Its reciprocal (1/σ) is the average latent (exposed) period",
+    "gamma": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period",
+    "nu_2": "is the birth rate into the childhood class; it is assumed only adults give birth (this parameter: ν_2)",
+    "beta_21": "is the matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_21)",
+    "beta_22": "is the matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_22)",
+    "beta_23": "is the matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_23)",
+    "beta_24": "is the matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_24)",
+    "mu_2": "is the death rate in each age group; it is assumed that only adults die (this parameter: μ_2)",
+    "nu_3": "is the birth rate into the childhood class; it is assumed only adults give birth (this parameter: ν_3)",
+    "beta_31": "is the matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_31)",
+    "beta_32": "is the matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_32)",
+    "beta_33": "is the matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_33)",
+    "beta_34": "is the matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_34)",
+    "mu_3": "is the death rate in each age group; it is assumed that only adults die (this parameter: μ_3)",
+    "nu_4": "is the birth rate into the childhood class; it is assumed only adults give birth (this parameter: ν_4)",
+    "beta_41": "is the matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_41)",
+    "beta_42": "is the matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_42)",
+    "beta_43": "is the matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_43)",
+    "beta_44": "is the matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_44)",
+    "mu_4": "is the death rate in each age group; it is assumed that only adults die (this parameter: μ_4)"
   },
   "ode": {
-    "dS_1": "f - (beta_11*I_1 + beta_12*I_2 + beta_13*I_3 + beta_14*I_4)*S_1",
-    "dE_1": "(beta_11*I_1 + beta_12*I_2 + beta_13*I_3 + beta_14*I_4)*S_1 - sigma*E_1",
-    "dI_1": "sigma*E_1 - gamma*I_1",
-    "dR_1": "gamma*I_1",
-    "dS_2": "-(beta_21*I_1 + beta_22*I_2 + beta_23*I_3 + beta_24*I_4)*S_2",
-    "dE_2": "(beta_21*I_1 + beta_22*I_2 + beta_23*I_3 + beta_24*I_4)*S_2 - sigma*E_2",
-    "dI_2": "sigma*E_2 - gamma*I_2",
-    "dR_2": "gamma*I_2",
-    "dS_3": "-(beta_31*I_1 + beta_32*I_2 + beta_33*I_3 + beta_34*I_4)*S_3",
-    "dE_3": "(beta_31*I_1 + beta_32*I_2 + beta_33*I_3 + beta_34*I_4)*S_3 - sigma*E_3",
-    "dI_3": "sigma*E_3 - gamma*I_3",
-    "dR_3": "gamma*I_3",
-    "dS_4": "-(beta_41*I_1 + beta_42*I_2 + beta_43*I_3 + beta_44*I_4)*S_4 - mu_4*S_4",
+    "dS_1": "nu_1*n_4 - (beta_11*I_1 + beta_12*I_2 + beta_13*I_3 + beta_14*I_4)*S_1 - mu_1*S_1",
+    "dE_1": "(beta_11*I_1 + beta_12*I_2 + beta_13*I_3 + beta_14*I_4)*S_1 - sigma*E_1 - mu_1*E_1",
+    "dI_1": "sigma*E_1 - gamma*I_1 - mu_1*I_1",
+    "dR_1": "gamma*I_1 - mu_1*R_1",
+    "dS_2": "nu_2*n_4 - (beta_21*I_1 + beta_22*I_2 + beta_23*I_3 + beta_24*I_4)*S_2 - mu_2*S_2",
+    "dE_2": "(beta_21*I_1 + beta_22*I_2 + beta_23*I_3 + beta_24*I_4)*S_2 - sigma*E_2 - mu_2*E_2",
+    "dI_2": "sigma*E_2 - gamma*I_2 - mu_2*I_2",
+    "dR_2": "gamma*I_2 - mu_2*R_2",
+    "dS_3": "nu_3*n_4 - (beta_31*I_1 + beta_32*I_2 + beta_33*I_3 + beta_34*I_4)*S_3 - mu_3*S_3",
+    "dE_3": "(beta_31*I_1 + beta_32*I_2 + beta_33*I_3 + beta_34*I_4)*S_3 - sigma*E_3 - mu_3*E_3",
+    "dI_3": "sigma*E_3 - gamma*I_3 - mu_3*I_3",
+    "dR_3": "gamma*I_3 - mu_3*R_3",
+    "dS_4": "nu_4*n_4 - (beta_41*I_1 + beta_42*I_2 + beta_43*I_3 + beta_44*I_4)*S_4 - mu_4*S_4",
     "dE_4": "(beta_41*I_1 + beta_42*I_2 + beta_43*I_3 + beta_44*I_4)*S_4 - sigma*E_4 - mu_4*E_4",
     "dI_4": "sigma*E_4 - gamma*I_4 - mu_4*I_4",
     "dR_4": "gamma*I_4 - mu_4*R_4"
   },
+  "parameter_table": [
+    {
+      "symbol": "β",
+      "description": "is the matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+      "symbol": "σ",
+      "description": "is the rate at which individuals move from the exposed to the infectious classes. Its reciprocal (1/σ) is the average latent (exposed) period"
+    },
+    {
+      "symbol": "γ",
+      "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+      "symbol": "μ",
+      "description": "is the death rate in each age group; it is assumed that only adults die"
+    },
+    {
+      "symbol": "ν",
+      "description": "is the birth rate into the childhood class; it is assumed only adults give birth"
+    },
+    {
+      "symbol": "S(0)",
+      "description": "is the vector of initial proportions of the population that are both susceptible and in a particular age group"
+    },
+    {
+      "symbol": "E(0)",
+      "description": "is the vector of initial proportions of the population that are both exposed and in a particular age group"
+    },
+    {
+      "symbol": "I(0)",
+      "description": "is the vector of initial proportions of the population that are both infectious and in a particular age group"
+    }
+  ],
+  "nonconserved": [
+    "nu_1",
+    "nu_2",
+    "nu_3",
+    "nu_4",
+    "mu_1",
+    "mu_2",
+    "mu_3",
+    "mu_4"
+  ],
   "events": [
     {
       "when": "every 365 days",
-      "action": "for each of S, E, I, R: move 1/6 of group 1 to group 2, 1/4 of group 2 to group 3, 1/10 of group 3 to group 4"
+      "action": "for each Q in S, E, I, R: Q_1 = Q_1 - Q_1/6; Q_2 = Q_2 + Q_1/6 - Q_2/4; Q_3 = Q_3 + Q_2/4 - Q_3/10; Q_4 = Q_4 + Q_3/10"
     }
   ],
   "defaults": {
     "sigma": 0.125,
     "gamma": 0.2,
-    "mu_4": 4.9813200498132005e-05,
-    "f": 4.9813200498132005e-05,
+    "nu": [
+      4.9813200498132005e-05,
+      0,
+      0,
+      0
+    ],
+    "mu": [
+      0,
+      0,
+      0,
+      4.9813200498132005e-05
+    ],
     "n": [
       0.08,
       0.05333333333333334,
@@ -124,7 +188,7 @@
     ]
   },
   "notes": [
-    "Death rates for groups 1-3 are 0 in the code and are left out."
+    "As on the page, every group has a birth rate nu_i and a death rate mu_i; the code sets nu = (1/(55*365), 0, 0, 0) and mu = (0, 0, 0, 1/(55*365))."
   ],
   "verify_skip": []
 }

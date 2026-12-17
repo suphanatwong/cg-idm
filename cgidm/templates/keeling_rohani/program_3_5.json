@@ -4,7 +4,7 @@
   "title": "SEIR model with multiple E and I classes",
   "chapter": "3. Host heterogeneities",
   "kind": "ode",
-  "description": "Latent and infectious periods split into n sequential stages (m exposed, n - m infectious), giving gamma-distributed durations. Instantiated with the code's n = 13, m = 8.",
+  "description": "The infected period is split into n sequential stages I_1..I_n, each left at rate gamma*n; the first m stages are exposed (not infectious), stages m+1..n infectious. Instantiated with the code's n = 13, m = 8.",
   "tags": [
     "SEIR",
     "latent_period",
@@ -19,25 +19,26 @@
   },
   "roles": {
     "S": "susceptible",
-    "E_1": "exposed",
-    "E_2": "exposed",
-    "E_3": "exposed",
-    "E_4": "exposed",
-    "E_5": "exposed",
-    "E_6": "exposed",
-    "E_7": "exposed",
-    "E_8": "exposed",
-    "I_1": "infectious",
-    "I_2": "infectious",
-    "I_3": "infectious",
-    "I_4": "infectious",
-    "I_5": "infectious",
+    "I_1": "exposed",
+    "I_2": "exposed",
+    "I_3": "exposed",
+    "I_4": "exposed",
+    "I_5": "exposed",
+    "I_6": "exposed",
+    "I_7": "exposed",
+    "I_8": "exposed",
+    "I_9": "infectious",
+    "I_10": "infectious",
+    "I_11": "infectious",
+    "I_12": "infectious",
+    "I_13": "infectious",
     "R": "recovered"
   },
   "accepts_modifiers": [],
   "constraints": [
-    "m < n"
+    "All parameters must be positive, S(0) + I(0) ≤ 1, m < n."
   ],
+  "units": "days",
   "references": [
     {
       "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 3.5: SEIR model with multiple E and I classes.",
@@ -50,53 +51,90 @@
   ],
   "compartments": [
     "S",
-    "E_1",
-    "E_2",
-    "E_3",
-    "E_4",
-    "E_5",
-    "E_6",
-    "E_7",
-    "E_8",
     "I_1",
     "I_2",
     "I_3",
     "I_4",
     "I_5",
+    "I_6",
+    "I_7",
+    "I_8",
+    "I_9",
+    "I_10",
+    "I_11",
+    "I_12",
+    "I_13",
     "R"
   ],
   "parameters": {
-    "beta": "transmission rate",
-    "gamma": "recovery rate (each stage is left at n*gamma)",
-    "n": "total number of stages (13)",
-    "mu": "per-capita death rate (= birth rate)"
+    "nu": "birth rate (not a separate row in the website's parameter table; its row for mu says: we assume that nu = mu)",
+    "beta": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission",
+    "mu": "is the death rate and we assume that ν=μ",
+    "gamma": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infected period. Note that movement between classes is scaled by n to maintain the average infected period even when the number of stages changes",
+    "n": "is the number of stages in the infected period"
   },
   "ode": {
-    "dS": "mu - beta*S*(I_1 + I_2 + I_3 + I_4 + I_5) - mu*S",
-    "dE_1": "beta*S*(I_1 + I_2 + I_3 + I_4 + I_5) - n*gamma*E_1 - mu*E_1",
-    "dE_2": "n*gamma*E_1 - n*gamma*E_2 - mu*E_2",
-    "dE_3": "n*gamma*E_2 - n*gamma*E_3 - mu*E_3",
-    "dE_4": "n*gamma*E_3 - n*gamma*E_4 - mu*E_4",
-    "dE_5": "n*gamma*E_4 - n*gamma*E_5 - mu*E_5",
-    "dE_6": "n*gamma*E_5 - n*gamma*E_6 - mu*E_6",
-    "dE_7": "n*gamma*E_6 - n*gamma*E_7 - mu*E_7",
-    "dE_8": "n*gamma*E_7 - n*gamma*E_8 - mu*E_8",
-    "dI_1": "n*gamma*E_8 - n*gamma*I_1 - mu*I_1",
-    "dI_2": "n*gamma*I_1 - n*gamma*I_2 - mu*I_2",
-    "dI_3": "n*gamma*I_2 - n*gamma*I_3 - mu*I_3",
-    "dI_4": "n*gamma*I_3 - n*gamma*I_4 - mu*I_4",
-    "dI_5": "n*gamma*I_4 - n*gamma*I_5 - mu*I_5",
-    "dR": "n*gamma*I_5 - mu*R"
+    "dS": "nu - beta*S*(I_9 + I_10 + I_11 + I_12 + I_13) - mu*S",
+    "dI_1": "beta*S*(I_9 + I_10 + I_11 + I_12 + I_13) - gamma*n*I_1 - mu*I_1",
+    "dI_2": "gamma*n*I_1 - gamma*n*I_2 - mu*I_2",
+    "dI_3": "gamma*n*I_2 - gamma*n*I_3 - mu*I_3",
+    "dI_4": "gamma*n*I_3 - gamma*n*I_4 - mu*I_4",
+    "dI_5": "gamma*n*I_4 - gamma*n*I_5 - mu*I_5",
+    "dI_6": "gamma*n*I_5 - gamma*n*I_6 - mu*I_6",
+    "dI_7": "gamma*n*I_6 - gamma*n*I_7 - mu*I_7",
+    "dI_8": "gamma*n*I_7 - gamma*n*I_8 - mu*I_8",
+    "dI_9": "gamma*n*I_8 - gamma*n*I_9 - mu*I_9",
+    "dI_10": "gamma*n*I_9 - gamma*n*I_10 - mu*I_10",
+    "dI_11": "gamma*n*I_10 - gamma*n*I_11 - mu*I_11",
+    "dI_12": "gamma*n*I_11 - gamma*n*I_12 - mu*I_12",
+    "dI_13": "gamma*n*I_12 - gamma*n*I_13 - mu*I_13",
+    "dR": "gamma*n*I_13 - mu*R"
   },
+  "parameter_table": [
+    {
+      "symbol": "β",
+      "description": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+      "symbol": "γ",
+      "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infected period. Note that movement between classes is scaled by n to maintain the average infected period even when the number of stages changes"
+    },
+    {
+      "symbol": "μ",
+      "description": "is the death rate and we assume that ν=μ"
+    },
+    {
+      "symbol": "n",
+      "description": "is the number of stages in the infected period"
+    },
+    {
+      "symbol": "m",
+      "description": "is the number of stages in the exposed period"
+    },
+    {
+      "symbol": "S(0)",
+      "description": "is the initial proportion of the population that are susceptible"
+    },
+    {
+      "symbol": "I(0)",
+      "description": "is the initial proportion of the population that are infected ( I_i(0)=I(0)/n )"
+    }
+  ],
+  "nonconserved": [
+    "nu",
+    "mu"
+  ],
   "defaults": {
     "n": 13,
     "m": 8,
     "gamma": 0.07692307692307693,
     "beta": 3.4,
-    "mu": 4.9813200498132005e-05
+    "mu": 4.9813200498132005e-05,
+    "nu": 4.9813200498132005e-05
   },
   "notes": [
-    "R is implicit in the code; written out here."
+    "The page gives no equation for R (R = 1 - S - sum of I_i); it is written out here.",
+    "The code writes the births as mu (the page: nu = mu)."
   ],
   "verify_skip": []
 }

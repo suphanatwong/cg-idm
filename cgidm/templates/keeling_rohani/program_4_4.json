@@ -25,7 +25,10 @@
     "Y_M": "infectious"
   },
   "accepts_modifiers": [],
-  "constraints": [],
+  "constraints": [
+    "All parameters must be positive."
+  ],
+  "units": "days",
   "references": [
     {
       "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 4.4: SIR model for mosquito vectors.",
@@ -44,22 +47,58 @@
     "Y_M"
   ],
   "parameters": {
-    "r": "rate at which humans are bitten",
-    "T_HM": "transmission probability to a human from an infectious mosquito bite",
-    "T_MH": "transmission probability to a mosquito biting an infectious human",
-    "gamma_H": "human recovery rate",
-    "mu_H": "human death rate",
-    "mu_M": "mosquito death rate",
-    "f_H": "human birth rate (K&R nu_H)",
-    "f_M": "mosquito birth rate (K&R nu_M)"
+    "nu_H": "is the birth rate for host species i (this parameter: ν_H)",
+    "r": "is the rate at which humans are bitten",
+    "T_HM": "is the transmission probability (following a bite) to species i from species j (this parameter: T_HM)",
+    "mu_H": "is the per capita death rate for host species i (this parameter: μ_H)",
+    "gamma_H": "is the recovery rate for host species i (this parameter: γ_H)",
+    "nu_M": "is the birth rate for host species i (this parameter: ν_M)",
+    "T_MH": "is the transmission probability (following a bite) to species i from species j (this parameter: T_MH)",
+    "mu_M": "is the per capita death rate for host species i (this parameter: μ_M)"
   },
   "ode": {
-    "dX_H": "f_H - X_H*r*T_HM*Y_M - mu_H*X_H",
-    "dY_H": "X_H*r*T_HM*Y_M - gamma_H*Y_H - mu_H*Y_H",
+    "dX_H": "nu_H - r*T_HM*Y_M*X_H - mu_H*X_H",
+    "dY_H": "r*T_HM*Y_M*X_H - mu_H*Y_H - gamma_H*Y_H",
     "dZ_H": "gamma_H*Y_H - mu_H*Z_H",
-    "dX_M": "f_M - X_M*r*T_MH*Y_H - mu_M*X_M",
-    "dY_M": "X_M*r*T_MH*Y_H - mu_M*Y_M"
+    "dX_M": "nu_M - r*T_MH*Y_H*X_M - mu_M*X_M",
+    "dY_M": "r*T_MH*Y_H*X_M - mu_M*Y_M"
   },
+  "parameter_table": [
+    {
+      "symbol": "r",
+      "description": "is the rate at which humans are bitten"
+    },
+    {
+      "symbol": "γ_i",
+      "description": "is the recovery rate for host species i"
+    },
+    {
+      "symbol": "ν_i",
+      "description": "is the birth rate for host species i"
+    },
+    {
+      "symbol": "μ_i",
+      "description": "is the per capita death rate for host species i"
+    },
+    {
+      "symbol": "T_ij",
+      "description": "is the transmission probability (following a bite) to species i from species j"
+    },
+    {
+      "symbol": "Xi(0)",
+      "description": "is the initial number of individuals of species i that are susceptible"
+    },
+    {
+      "symbol": "Yi(0)",
+      "description": "is the initial number of individuals of species i that are infectious"
+    }
+  ],
+  "nonconserved": [
+    "nu_H",
+    "nu_M",
+    "mu_H",
+    "mu_M"
+  ],
   "defaults": {
     "r": 0.0005,
     "T_HM": 0.5,
@@ -67,12 +106,11 @@
     "gamma_H": 0.033,
     "mu_H": 5.5e-05,
     "mu_M": 0.143,
-    "f_H": 0.055,
-    "f_M": 1443.0
+    "nu_H": 0.055,
+    "nu_M": 1443.0
   },
   "notes": [
-    "Recovered humans Z_H are implicit in the code; written out here.",
-    "Births renamed nu_i -> f_i."
+    "The page gives no equation for Z_H (Z_H = N_H - X_H - Y_H); it is written out here."
   ],
   "verify_skip": []
 }

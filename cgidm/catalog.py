@@ -22,11 +22,12 @@ from __future__ import annotations
 
 import copy
 import json
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
-from .modifiers import MODIFIERS, apply_modifier, applicable, effect_applied, tidy, wanted
+from .modifiers import (MODIFIERS, apply_modifier, apply_parameter_effects, applicable,
+                        effect_applied, tidy, wanted)
 from .ontology import FACETS, differences, normalize
 from .schema import ProblemSpec
 
@@ -87,14 +88,18 @@ def spec_features(p: ProblemSpec) -> dict:
 
 
 def spec_args(p: ProblemSpec) -> dict:
-    """Arguments for modifiers that need them: the groups to stratify by, and for each
-    compartment-adding intervention the groups it targets ([] = all)."""
+    """Arguments for modifiers that need them: the groups to stratify by, for each
+    compartment-adding intervention the groups it targets ([] = all), and the
+    non-structural interventions (kind "") whose parameter effects build() applies."""
     args = {"stratify": {"groups": list(p.groups)}}
-    for kind in ("vaccination", "prophylaxis", "treatment", "quarantine"):
+    for kind in ("vaccination", "prophylaxis", "treatment", "quarantine",
+                 "newborn_vaccination"):
         targets = sorted({g for iv in p.interventions if iv.kind == kind for g in iv.targets
                           if g in p.groups})
         everyone = any(iv.kind == kind and not iv.targets for iv in p.interventions)
         args[kind] = {"groups": [] if everyone else targets}
+    args["parameter_effects"] = [asdict(iv) for iv in p.interventions
+                                 if not iv.kind and iv.acts_on]
     return args
 
 
@@ -108,10 +113,10 @@ class Selection:
     args: dict = field(default_factory=dict)          # modifier -> arguments
 
 
-def _plan(t: dict, want: dict) -> tuple[list[str], dict]:
+def _plan(t: dict, want: dict, use_modifiers: bool = True) -> tuple[list[str], dict]:
     """Apply, in MODIFIERS order, every accepted modifier whose effect the target wants."""
     feats, mods = dict(t["features"]), []
-    accepts = t.get("accepts_modifiers", [])
+    accepts = t.get("accepts_modifiers", []) if use_modifiers else []
     for name, mod in MODIFIERS.items():
         if applicable(feats, name, accepts) and wanted(feats, want, mod["effects"]):
             feats = effect_applied(feats, mod["effects"])
@@ -120,16 +125,19 @@ def _plan(t: dict, want: dict) -> tuple[list[str], dict]:
 
 
 def select(want: dict, n_alternatives: int = 3, groups: list[str] | None = None,
-           args: dict | None = None) -> Selection:
+           args: dict | None = None, use_modifiers: bool = True) -> Selection:
     """Best template + modifiers for the target facets `want`.
 
     `groups`: named sub-populations the problem needs. A template that is already
     stratified into fixed groups of its own (e.g. K&R 3.1's H/L) does not provide them, so it
-    is charged the population_structure weight."""
+    is charged the population_structure weight.
+
+    `use_modifiers=False` (ablation): templates only, no structural modifiers and no
+    parameter effects."""
     want = normalize(want)
     ranked = []
     for tid, t in candidates().items():
-        mods, feats = _plan(t, want)
+        mods, feats = _plan(t, want, use_modifiers)
         diffs = differences(feats, want)
         if (groups and t["features"]["population_structure"] != "homogeneous"
                 and "stratify" not in mods):
@@ -143,18 +151,42 @@ def select(want: dict, n_alternatives: int = 3, groups: list[str] | None = None,
         gaps=[{"facet": f, "want": w, "have": h, "cost": c} for f, w, h, c in diffs],
         alternatives=[{"template": r[2], "modifiers": r[3], "cost": r[0]}
                       for r in ranked[1:1 + n_alternatives]],
-        args={m: (args or {}).get(m, {}) for m in mods if (args or {}).get(m)})
+        args={m: (args or {})[m] for m in [*mods, "parameter_effects"]
+              if (args or {}).get(m) and (use_modifiers or m != "parameter_effects")})
 
 
-def build(sel: Selection) -> dict:
+def build(sel: Selection, base: dict | None = None, errors: list | None = None) -> dict:
     """The selected template with its modifiers applied. If a published model is known to
-    be exactly this combination (an `equivalent_to` alias), its references are attached."""
-    t = load_catalog()[sel.template]
+    be exactly this combination (an `equivalent_to` alias), its references are attached.
+    Non-structural interventions (sel.args["parameter_effects"]) are applied last, as
+    changes to the parameters they act on.
+
+    `base`: start from this template dict instead of the catalogue's sel.template (the
+    LLM + modifier ablation, where the LLM writes the core model). `errors`: if given, a
+    modifier that raises is skipped and "<name>: <error>" is appended instead of raising."""
+    t = copy.deepcopy(base) if base is not None else load_catalog()[sel.template]
     t.setdefault("groups", {})
+    t.setdefault("references", [])
+    applied = []
     for name in sel.modifiers:
-        t = apply_modifier(t, name, sel.args.get(name))
-    if {"stratify", "vaccination", "prophylaxis", "treatment", "quarantine"} & set(sel.modifiers):
+        try:
+            t = apply_modifier(t, name, sel.args.get(name))
+            applied.append(name)
+        except Exception as e:  # noqa: BLE001
+            if errors is None:
+                raise
+            errors.append(f"{name}: {e}")
+    if {"stratify", "vaccination", "prophylaxis", "treatment", "quarantine"} & set(applied):
         t = tidy(t)
+    if sel.args.get("parameter_effects"):
+        try:
+            t = apply_parameter_effects(t, sel.args["parameter_effects"])
+        except Exception as e:  # noqa: BLE001
+            if errors is None:
+                raise
+            errors.append(f"parameter_effects: {e}")
+    if base is not None:
+        return t
     for alias in load_catalog().values():
         eq = alias.get("equivalent_to")
         if eq and eq["template"] == sel.template and set(eq["modifiers"]) == set(sel.modifiers):

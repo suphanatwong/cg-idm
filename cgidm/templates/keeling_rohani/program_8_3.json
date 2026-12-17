@@ -4,7 +4,7 @@
   "title": "SIR model with pulsed vaccination",
   "chapter": "8. Controlling infectious diseases",
   "kind": "ode+events",
-  "description": "SIR with births/deaths; from tV, a proportion p of susceptibles is vaccinated every T days.",
+  "description": "SIR with births/deaths; from t_V, a proportion p_V of susceptibles is vaccinated every T days (the page's - p_V*sum_n S(nT-)*delta(t - nT) term is given as `events`).",
   "tags": [
     "SIR",
     "vital_dynamics",
@@ -25,8 +25,9 @@
   },
   "accepts_modifiers": [],
   "constraints": [
-    "0 <= p <= 1"
+    "All parameters must be positive, S(0)+I(0) ≤ 1 and 0 ≤ p_V ≤ 1."
   ],
+  "units": "days",
   "references": [
     {
       "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 8.3: SIR model with pulsed vaccination.",
@@ -43,29 +44,69 @@
     "R"
   ],
   "parameters": {
-    "beta": "transmission rate",
-    "gamma": "recovery rate",
-    "mu": "per-capita death rate (= birth rate)"
+    "mu": "is the per captia death rate",
+    "beta": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission",
+    "gamma": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
   },
   "ode": {
     "dS": "mu - beta*S*I - mu*S",
     "dI": "beta*S*I - gamma*I - mu*I",
     "dR": "gamma*I - mu*R"
   },
+  "parameter_table": [
+    {
+      "symbol": "p_V",
+      "description": "is the proportion of the susceptible individuals that are vaccinated with each pulse"
+    },
+    {
+      "symbol": "T",
+      "description": "is the time between vaccination pulses"
+    },
+    {
+      "symbol": "β",
+      "description": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+      "symbol": "γ",
+      "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+      "symbol": "ν",
+      "description": "is the overall birth set. We set ν=μ to keep the population size constant"
+    },
+    {
+      "symbol": "μ",
+      "description": "is the per captia death rate"
+    },
+    {
+      "symbol": "t_V",
+      "description": "is the time at which the vaccination program is begun"
+    },
+    {
+      "symbol": "S(0)",
+      "description": "is the initial proportion of the population that are susceptible"
+    },
+    {
+      "symbol": "I(0)",
+      "description": "is the initial proportion of the population that are infectious"
+    }
+  ],
   "events": [
     {
-      "when": "every T days from tV",
-      "action": "R += p*S; S -= p*S"
+      "when": "every T days from t_V",
+      "action": "R += p_V*S; S -= p_V*S"
     }
   ],
   "defaults": {
     "beta": 1.4246575342465753,
     "gamma": 0.14285714285714285,
     "mu": 3.913894324853229e-05,
-    "p": 0.1,
+    "p_V": 0.1,
     "T": 730,
-    "tV": 10950
+    "t_V": 10950
   },
-  "notes": [],
+  "notes": [
+    "The page gives no equation for R (R = 1 - S - I); it is written out here. Vaccinated susceptibles move to R."
+  ],
   "verify_skip": []
 }

@@ -21,7 +21,10 @@
     "Z": "recovered"
   },
   "accepts_modifiers": [],
-  "constraints": [],
+  "constraints": [
+    "All parameters must be positive. Remember, X, Y, Z and N all refer to integer numbers."
+  ],
+  "units": "days",
   "references": [
     {
       "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 6.4: SIR model with demographic stochasticity.",
@@ -38,15 +41,42 @@
     "Z"
   ],
   "parameters": {
-    "beta": "transmission rate",
-    "gamma": "recovery rate",
-    "mu": "per-capita death rate (births mu*N keep N constant)"
+    "mu": "is the per capita death rate",
+    "beta": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission",
+    "gamma": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period",
+    "N": "is the population size -- assumed to be constant. We assume Z(0)=N-X(0)-Y(0)"
   },
   "ode": {
     "dX": "mu*N - beta*X*Y/N - mu*X",
     "dY": "beta*X*Y/N - gamma*Y - mu*Y",
     "dZ": "gamma*Y - mu*Z"
   },
+  "parameter_table": [
+    {
+      "symbol": "β",
+      "description": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+      "symbol": "γ",
+      "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+      "symbol": "μ",
+      "description": "is the per capita death rate"
+    },
+    {
+      "symbol": "X(0)",
+      "description": "is the initial number or density of susceptible individuals"
+    },
+    {
+      "symbol": "Y(0)",
+      "description": "is the initial number or density of infectious individuals"
+    },
+    {
+      "symbol": "N",
+      "description": "is the population size -- assumed to be constant. We assume Z(0)=N-X(0)-Y(0)"
+    }
+  ],
   "events": [
     {
       "event": "infection",
@@ -72,21 +102,21 @@
       }
     },
     {
-      "event": "death of susceptible",
+      "event": "death susceptible",
       "rate": "mu*X",
       "change": {
         "X": -1
       }
     },
     {
-      "event": "death of infectious",
+      "event": "death infected",
       "rate": "mu*Y",
       "change": {
         "Y": -1
       }
     },
     {
-      "event": "death of recovered",
+      "event": "death recovered",
       "rate": "mu*Z",
       "change": {
         "Z": -1
@@ -100,7 +130,8 @@
     "N": 5000
   },
   "notes": [
-    "`ode` is the mean-field (deterministic) version; the program simulates the `events` stochastically."
+    "`ode` is the mean-field (deterministic) version; the program simulates the `events` stochastically.",
+    "The page's dY prints beta*X*Y without /N; the page's dX, its event table and the code use beta*X*Y/N, which is used here."
   ],
   "verify_skip": []
 }
