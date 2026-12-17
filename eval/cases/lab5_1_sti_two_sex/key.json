@@ -1,0 +1,14 @@
+{"compartments": ["S_m", "I_m", "S_w", "I_w"],
+ "parameters": {
+   "c_m": "partnership (contact) rate of men",
+   "c_w": "partnership rate of women, c_w = c_m*N_m/N_w (balances heterosexual partnerships)",
+   "rho_m": "transmission probability per partnership, woman to man",
+   "rho_w": "transmission probability per partnership, man to woman",
+   "f": "per-capita birth rate per woman; births f*N_w split equally between boys and girls",
+   "mu_S": "death rate of susceptible individuals",
+   "mu_I": "death rate of infected individuals"},
+ "ode": {
+   "dS_m": "f*N_w/2 - c_m*rho_m*S_m*I_w/N_w - mu_S*S_m",
+   "dI_m": "c_m*rho_m*S_m*I_w/N_w - mu_I*I_m",
+   "dS_w": "f*N_w/2 - c_w*rho_w*S_w*I_m/N_m - mu_S*S_w",
+   "dI_w": "c_w*rho_w*S_w*I_m/N_m - mu_I*I_w"}}

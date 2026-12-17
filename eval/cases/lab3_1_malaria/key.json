@@ -1,0 +1,15 @@
+{"compartments": ["S_h", "I_h", "S_m", "I_m"],
+ "parameters": {
+   "c_m": "mosquito bite rate on humans (bites per mosquito per day)",
+   "rho": "transmission probability per bite (= 1)",
+   "nu": "human recovery rate (I_h -> S_h)",
+   "f_h": "human per-capita birth rate",
+   "mu_S_h": "death rate of susceptible humans",
+   "mu_I_h": "death rate of infectious humans",
+   "f_m": "mosquito per-capita birth rate",
+   "mu_m": "mosquito death rate"},
+ "ode": {
+   "dS_h": "f_h*N_h - c_m*rho*S_h*I_m/N_h + nu*I_h - mu_S_h*S_h",
+   "dI_h": "c_m*rho*S_h*I_m/N_h - nu*I_h - mu_I_h*I_h",
+   "dS_m": "f_m*N_m - c_m*rho*S_m*I_h/N_h - mu_m*S_m",
+   "dI_m": "c_m*rho*S_m*I_h/N_h - mu_m*I_m"}}

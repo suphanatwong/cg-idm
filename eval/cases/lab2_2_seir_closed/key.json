@@ -1,0 +1,10 @@
+{"compartments": ["S", "E", "I", "R"],
+ "parameters": {
+   "beta": "transmission rate",
+   "sigma": "rate of progression from exposed to infectious (1/latent period)",
+   "nu": "recovery rate"},
+ "ode": {
+   "dS": "-beta*S*I/N",
+   "dE": "beta*S*I/N - sigma*E",
+   "dI": "sigma*E - nu*I",
+   "dR": "nu*I"}}

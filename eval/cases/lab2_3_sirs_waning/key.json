@@ -1,0 +1,10 @@
+{"compartments": ["S", "I", "R"],
+ "parameters": {
+   "c": "contact rate",
+   "rho": "transmission probability per contact",
+   "nu": "recovery rate",
+   "omega": "rate of waning immunity (R -> S)"},
+ "ode": {
+   "dS": "-c*rho*S*I/N + omega*R",
+   "dI": "c*rho*S*I/N - nu*I",
+   "dR": "nu*I - omega*R"}}

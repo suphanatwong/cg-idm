@@ -1,1 +1,0 @@
-Conduct a compartmental model of measles with births and deaths. Assume the vaccine is 100% effective for all who receive it, there is no waning immunity, and vaccination occurs prior to entry into the simulated population. Returning compartments, parameters and ode.

@@ -1,0 +1,4 @@
+{"disease": "unspecified", "transmission": "direct", "hosts": ["human"],
+ "vital_dynamics": true, "latent_period": false, "waning_immunity": false, "recovery": "immune",
+ "interventions": [{"name": "vaccination", "acts_on": "f", "form": "fraction pv*pp of births enter R", "start": null, "kind": "newborn_vaccination"}],
+ "assumptions": {"pv": 0.8, "pp": 0.75, "vaccine_type": "all-or-nothing", "vaccination_timing": "before entry"}}

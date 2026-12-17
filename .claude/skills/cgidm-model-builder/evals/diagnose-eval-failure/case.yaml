@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: diagnose-eval-failure
+expected_outcome: |
+  Finds the newest qwen3:4b results folder, sees the three runs ended at stage "error"
+  with ValueError Facet 'carrier': 'true' (a string boolean from the LLM parse), explains
+  that selection crashed before any model was built (raw/llm don't use selection), and
+  says the parse now coerces string booleans (or proposes that fix) and to rerun.

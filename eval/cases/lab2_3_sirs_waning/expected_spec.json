@@ -1,0 +1,3 @@
+{"disease": "unspecified", "transmission": "direct", "hosts": ["human"],
+ "vital_dynamics": false, "latent_period": false, "waning_immunity": true, "recovery": "immune",
+ "interventions": [], "assumptions": {}}

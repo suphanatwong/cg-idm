@@ -1,0 +1,13 @@
+{"compartments": ["S", "I", "R"],
+ "parameters": {
+   "c": "contact rate",
+   "rho": "transmission probability per contact",
+   "nu": "recovery rate",
+   "f": "per-capita birth rate",
+   "mu": "natural death rate",
+   "pv": "proportion of newborns vaccinated before entry (0.8)",
+   "pp": "probability a vaccinated newborn is protected, all-or-nothing efficacy (0.75)"},
+ "ode": {
+   "dS": "f*N*(1 - pv*pp) - c*rho*S*I/N - mu*S",
+   "dI": "c*rho*S*I/N - nu*I - mu*I",
+   "dR": "f*N*pv*pp + nu*I - mu*R"}}

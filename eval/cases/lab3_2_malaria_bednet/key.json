@@ -1,0 +1,16 @@
+{"compartments": ["S_h", "I_h", "S_m", "I_m"],
+ "parameters": {
+   "c_m": "mosquito bite rate on humans; reduced to c_m*(1 - int_efficacy) for t >= 250",
+   "rho": "transmission probability per bite (= 1)",
+   "nu": "human recovery rate (I_h -> S_h)",
+   "f_h": "human per-capita birth rate",
+   "mu_S_h": "death rate of susceptible humans",
+   "mu_I_h": "death rate of infectious humans",
+   "f_m": "mosquito per-capita birth rate",
+   "mu_m": "mosquito death rate",
+   "int_efficacy": "bed net efficacy (fractional reduction in bite rate from t = 250)"},
+ "ode": {
+   "dS_h": "f_h*N_h - c_m*(1 - int_efficacy*Heaviside(t - 250))*rho*S_h*I_m/N_h + nu*I_h - mu_S_h*S_h",
+   "dI_h": "c_m*(1 - int_efficacy*Heaviside(t - 250))*rho*S_h*I_m/N_h - nu*I_h - mu_I_h*I_h",
+   "dS_m": "f_m*N_m - c_m*(1 - int_efficacy*Heaviside(t - 250))*rho*S_m*I_h/N_h - mu_m*S_m",
+   "dI_m": "c_m*(1 - int_efficacy*Heaviside(t - 250))*rho*S_m*I_h/N_h - mu_m*I_m"}}

@@ -1,0 +1,4 @@
+{"disease": "sexually transmitted infection", "transmission": "sexual", "hosts": ["human"],
+ "vital_dynamics": true, "latent_period": false, "waning_immunity": false, "recovery": "none",
+ "population_structure": "risk_groups", "groups": ["m", "w"],
+ "interventions": [], "assumptions": {"mixing": "heterosexual only", "c_w": "c_m*N_m/N_w"}}

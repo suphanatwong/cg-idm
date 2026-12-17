@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: check-model-against-key
+expected_outcome: |
+  Compares with eval/cases/lab2_2_seir_closed/key.json and reports that only dI differs:
+  it uses sigma*I instead of sigma*E. Compartments, parameters and dS, dE, dR match.
+  Gives the corrected dI.

@@ -1,1 +1,0 @@
-Conduct a compartmental model of malaria to access the impact of a bed net intervention on malaria infection implemented at time step 250, including births and deaths for both humans and mosquitoes. Assume a transmission probability of 1 between infectious humans and mosquitoes. Returning compartments, parameters and ode.

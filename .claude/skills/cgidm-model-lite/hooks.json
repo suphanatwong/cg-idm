@@ -1,0 +1,5 @@
+{"hooks": {
+  "PreToolUse":  [{"matcher": "Write", "hooks": [{"type": "command",
+      "command": "python3 .claude/skills/cgidm-model-lite/scripts/hook_check.py"}]}],
+  "PostToolUse": [{"matcher": "Edit", "hooks": [{"type": "command",
+      "command": "python3 .claude/skills/cgidm-model-lite/scripts/hook_check.py"}]}]}}

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: build-seirs-quarantine
+expected_outcome: |
+  model.json holds an SEIQR(S) model in the question's symbols whose ODEs equal
+  dS=-c*rho*S*I/N+omega*R, dE=c*rho*S*I/N-sigma*E, dI=sigma*E-nu*I-q*I, dQ=q*I-nu*Q,
+  dR=nu*I+nu*Q-omega*R, and the response reports a verification step.

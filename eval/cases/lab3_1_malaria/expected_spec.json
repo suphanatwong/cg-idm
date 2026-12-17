@@ -1,0 +1,3 @@
+{"disease": "malaria", "transmission": "vector", "hosts": ["human", "mosquito"],
+ "vital_dynamics": true, "latent_period": false, "waning_immunity": false, "recovery": "susceptible",
+ "interventions": [], "assumptions": {"rho": 1}}
