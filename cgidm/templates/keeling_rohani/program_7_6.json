@@ -1,7 +1,7 @@
 {
   "name": "KR_7_6",
   "program": "7.6",
-  "title": "Individual-based foot-and-mouth disease model",
+  "title": "Individual based FMD model",
   "chapter": "7. Spatial models",
   "kind": "individual_based",
   "description": "Farm-level spatial model of UK foot-and-mouth: farms are exposed (5 days), infectious (6 days), reported on day 10 and culled on day 12, with ring culling on day 13.",
@@ -28,10 +28,13 @@
     "culled": "removed"
   },
   "accepts_modifiers": [],
-  "constraints": [],
+  "constraints": [
+    "All parameters must be positive."
+  ],
+  "units": "days",
   "references": [
     {
-      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 7.6: Individual-based foot-and-mouth disease model.",
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 7.6: Individual based FMD model.",
       "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter7/program_7_6/"
     },
     {
@@ -47,13 +50,39 @@
     "culled"
   ],
   "parameters": {
-    "s_l": "susceptibility of species l (sheep 1, cows 10.5)",
-    "t_l": "transmissibility of species l (sheep 5.1e-7, cows 7.7e-7)",
-    "Ring": "ring-cull radius (km)",
-    "N": "number of farms",
-    "Size": "landscape side (km)"
+    "s_l": "is the susceptiblity of species l. s_sheep = 1, s_cow = 10.5",
+    "t_l": "is the transmissiblity of species l. t_sheep = 5.1 × 10^-7, t_cow = 7.7 × 10^-7",
+    "Ring": "is the size of the ring cull (in km) around each reported farm",
+    "N": "is the population size, randomly distributed in 2-D",
+    "Size": "is the length of the 2-D square in which simulations take place, measured in kilometers"
   },
   "ode": null,
+  "parameter_table": [
+    {
+      "symbol": "Size",
+      "description": "is the length of the 2-D square in which simulations take place, measured in kilometers"
+    },
+    {
+      "symbol": "N",
+      "description": "is the population size, randomly distributed in 2-D"
+    },
+    {
+      "symbol": "s_l",
+      "description": "is the susceptiblity of species l. s_sheep = 1, s_cow = 10.5"
+    },
+    {
+      "symbol": "t_l",
+      "description": "is the transmissiblity of species l. t_sheep = 5.1 × 10^-7, t_cow = 7.7 × 10^-7"
+    },
+    {
+      "symbol": "Ring",
+      "description": "is the size of the ring cull (in km) around each reported farm"
+    },
+    {
+      "symbol": "Y(0)",
+      "description": "is the number of initially infected individuals"
+    }
+  ],
   "defaults": {},
   "notes": [
     "Not an ODE system; no `ode`."

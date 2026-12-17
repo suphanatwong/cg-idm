@@ -351,6 +351,59 @@ def add_vital(tpl: dict) -> dict:
     return t
 
 
+_TOKEN = r"(?<![A-Za-z0-9_]){}(?![A-Za-z0-9_])"   # a whole identifier / expression
+_BIRTH = re.compile(r"^(f|b|birth|Lambda)(_[A-Za-z0-9_]+)?$")
+
+
+def add_newborn_vaccination(tpl: dict, groups: list[str] | None = None) -> dict:
+    """A proportion pv[_g] of births is vaccinated before entering the population and is
+    born immune (K&R Program 8.1): the birth term B of each susceptible class becomes
+    (1 - pv)*B there and pv*B in the recovered class of the same group (or in a new
+    vaccinated class V[_g] with the group's natural deaths if there is no recovered class).
+    `groups`: only these groups' newborns are vaccinated ([] = all). Needs births."""
+    t = copy.deepcopy(tpl)
+    done = False
+    for x in _with_role(t, "susceptible"):
+        g = _group(t, x)
+        if groups and g not in groups:
+            continue
+        births = [a for a in sp.Add.make_args(_expr(t, x))
+                  if a.could_extract_minus_sign() is False and sp.Symbol(x) not in a.free_symbols
+                  and any(_BIRTH.match(q.name) for q in a.free_symbols)]
+        if not births:
+            continue
+        s, label = _sfx(g), _label(g)
+        pv = f"pv{s}"
+        t["parameters"][pv] = f"proportion of newborns vaccinated (born immune){label}"
+        b = sp.Add(*births)
+        dest = next((c for c in _with_role(t, "recovered") if _group(t, c) == g), None)
+        if dest is None:
+            dest = f"V{s}"
+            deaths = [a for a in sp.Add.make_args(_expr(t, x)) if a.could_extract_minus_sign()
+                      and a.free_symbols - {sp.Symbol(x)} and all(
+                          _BIRTH.match(q.name) is None for q in a.free_symbols)
+                      and all(q.name.startswith("mu") or q == sp.Symbol(x)
+                              for q in a.free_symbols)]
+            _add_compartment(t, dest, "vaccinated", g)
+            for d in deaths:
+                _append(t, dest, f"- {sp.sstr(-d.subs(sp.Symbol(x), sp.Symbol(dest)))}")
+        # rewrite the birth term in place: f*N -> f*N*(1 - pv); else append - pv*B
+        before = parse_expr(t["ode"][f"d{x}"])
+        bstr = f"f{s}*N{s}" if b == sp.Symbol(f"f{s}") * sp.Symbol(f"N{s}") else sp.sstr(b)
+        text = re.sub(_TOKEN.format(re.escape(f"f{s}*N{s}")), f"f{s}*N{s}*(1 - {pv})",
+                      t["ode"][f"d{x}"], count=1)
+        if text == t["ode"][f"d{x}"] or sp.simplify(
+                parse_expr(text) - (before - sp.Symbol(pv) * b)) != 0:
+            text = t["ode"][f"d{x}"] + f" - {pv}*{bstr}"
+        t["ode"][f"d{x}"] = text
+        _append(t, dest, f"+ {pv}*{bstr}")
+        done = True
+    if not done:
+        raise ValueError("newborn_vaccination needs births into a susceptible class")
+    _rename(t, "newborn_vaccination")
+    return t
+
+
 def add_disease_mortality(tpl: dict) -> dict:
     """Add a disease-induced death rate alpha[_g] out of each infected class (deaths not
     counted in a compartment; use the `death` modifier to count them in D).
@@ -374,7 +427,7 @@ def set_density_dependent(tpl: dict) -> dict:
     (beta*S*I with numbers, not proportions): the force of infection no longer scales with 1/N."""
     t = copy.deepcopy(tpl)
     t["ode"] = {k: _PER_CAPITA.sub("", v) for k, v in t["ode"].items()}
-    for k in ("c", "c_m"):
+    for k in ("c", "a"):           # contact rate / vector biting rate
         if k in t["parameters"]:
             t["parameters"][k] += " per susceptible-infectious pair (density-dependent)"
     _rename(t, "density")
@@ -552,6 +605,15 @@ MODIFIERS = {
         "references": [{"citation": _KR + " Program 2.2.",
                         "link": _KR_URL + "chapter2/program_2_2/"}],
     },
+    "newborn_vaccination": {
+        "apply": add_newborn_vaccination, "args": ["groups"],
+        "description": "Newborn vaccination: a proportion pv of births is vaccinated before "
+                       "entering the population and is born immune (into R, or a new V).",
+        "requires": {"demography": "births_deaths"},
+        "effects": {"interventions": ["newborn_vaccination"]},
+        "references": [{"citation": _KR + " Program 8.1.",
+                        "link": _KR_URL + "chapter8/program_8_1/"}],
+    },
     "mortality": {
         "apply": add_disease_mortality,
         "description": "Disease-induced deaths at extra rate alpha from each infected class "
@@ -600,4 +662,121 @@ def apply_modifier(tpl: dict, name: str, args: dict | None = None) -> dict:
     t["references"] = t.get("references", []) + [
         r for r in mod["references"] if r not in t.get("references", [])]
     t["modifiers"] = t.get("modifiers", []) + [name]
+    return t
+
+
+# ---------------------------------------------------------------- parameter effects
+# Interventions with kind "" add no compartment: they change a rate the template already has
+# (masks reduce contact, repellents reduce biting, insecticide raises vector mortality). They are not an
+# ontology facet (they do not change structure, so they play no part in selection); after
+# the structural modifiers, apply_parameter_effects() rewrites the target parameter p in
+# every ODE:
+#     p  ->  p * Π (1 - eff_i [*Heaviside(t - start_i)])  +  Σ delta_j [*Heaviside(t - start_j)]
+# Effects on the same parameter combine: reductions multiply (independent protection),
+# increases add (independent extra rates).
+
+
+def _slug(name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_") or "intervention"
+
+
+def effect_targets(t: dict, iv: dict) -> list[str]:
+    """Parameters an intervention acts on: `acts_on` itself or its per-group versions
+    (c -> c_a_from_b, mu -> mu_h), limited to `targets` groups when the model is stratified."""
+    base = iv.get("acts_on") or ""
+    ps = [p for p in t["parameters"] if base and (p == base or p.startswith(base + "_"))]
+    targets = iv.get("targets") or []
+    if targets:
+        ps = [p for p in ps if p == base or p[len(base) + 1:].split("_from_")[0] in targets]
+    return ps
+
+
+def _effect(iv: dict, base: str) -> tuple[str, sp.Expr, dict] | None:
+    """("mul", factor, new params) or ("add", term, new params). A `form` starting with *, +
+    or - is used as written (None if it does not parse); otherwise (no form, or a form in
+    words) `effect` picks the default: reduce -> *(1 - eff_<name>), increase ->
+    + delta_<name>."""
+    name, slug = iv.get("name", ""), _slug(iv.get("name", ""))
+    form = (iv.get("form") or "").strip()
+    if form[:1] in "*+-" and form:
+        try:
+            e = parse_expr(form[1:])
+        except Exception:  # noqa: BLE001 - not an expression: leave it to the LLM
+            return None
+        op, e = ("mul", e) if form[0] == "*" else ("add", e if form[0] == "+" else -e)
+        how = "multiplies" if op == "mul" else "adds to"
+        new = {s.name: f"parameter of {name} ({how} {base})" for s in e.free_symbols
+               if s.name != "t"}
+    elif iv.get("effect") not in (None, "", "reduce", "increase"):
+        return None
+    elif iv.get("effect") == "increase":
+        p = f"delta_{slug}"
+        op, e, new = "add", sp.Symbol(p), {p: f"increase due to {name} (adds to {base})"}
+    else:
+        p = f"eff_{slug}"
+        op, e, new = "mul", 1 - sp.Symbol(p), {
+            p: f"efficacy of {name}: fraction by which it reduces {base} (0-1)"}
+    if iv.get("start") is not None:
+        h = sp.Heaviside(sp.Symbol("t") - sp.nsimplify(iv["start"]))
+        e = 1 + sp.expand((e - 1) * h) if op == "mul" else e * h
+    return op, e, new
+
+
+def _factor_str(f: sp.Expr) -> str:
+    """1 - eff*Heaviside(t - t0) rather than sympy's -eff*Heaviside(t - t0) + 1."""
+    g = sp.expand(1 - f)
+    if g == 0 or (g.is_number and not f.is_number):
+        return sp.sstr(f)
+    gs = sp.sstr(g)
+    return f"1 - ({gs})" if g.is_Add else f"1 - {gs}"
+
+
+def _sub_param(ode: str, p: str, new: str, wrap: bool) -> str:
+    """Replace the token p by `new`, in parentheses where precedence needs it."""
+    def repl(m):
+        before, after = ode[:m.start()].rstrip(), ode[m.end():].lstrip()
+        need = wrap or before.endswith("/") or after.startswith(("**", "^"))
+        return f"({new})" if need else new
+    return re.sub(_TOKEN.format(re.escape(p)), repl, ode)
+
+
+def apply_parameter_effects(tpl: dict, interventions: list[dict]) -> dict:
+    """Rewrite each target parameter as above. Interventions that cannot be applied (no
+    acts_on, no such parameter, a form in words) are listed in `parameter_effects_skipped`
+    and left to the compose step; the verifier flags them."""
+    t = copy.deepcopy(tpl)
+    per_param: dict[str, dict[str, list]] = {}
+    applied, skipped = [], []
+    original = {"parameters": dict(t["parameters"])}   # targets never include added parameters
+    for iv in interventions:
+        ps = effect_targets(original, iv)
+        eff = _effect(iv, iv.get("acts_on", "")) if ps else None
+        if not eff:
+            skipped.append(iv.get("name", ""))
+            continue
+        op, e, new = eff
+        for p in ps:
+            per_param.setdefault(p, {"mul": [], "add": []})[op].append(e)
+        for k, v in new.items():
+            t["parameters"].setdefault(k, v)
+        applied.append({"intervention": iv.get("name", ""), "acts_on": ps,
+                        "parameters": list(new), "form": op})
+    for p, ch in per_param.items():
+        text = p + "".join(f"*({_factor_str(f)})" for f in ch["mul"])
+        for a in ch["add"]:
+            s = sp.sstr(a)
+            text += f" - {s[1:]}" if s.startswith("-") else f" + {s}"
+        sym = sp.Symbol(p)
+        for k, ode in t["ode"].items():
+            out = _sub_param(ode, p, text, wrap=bool(ch["add"]))
+            if out != ode:
+                assert sp.simplify(parse_expr(out) - parse_expr(ode).xreplace(
+                    {sym: parse_expr(text)})) == 0, (k, out)
+                t["ode"][k] = out
+    if applied:
+        t["parameter_effects"] = applied
+        t["description"] = (f"{t.get('description', '')} + parameter effects: "
+                            + ", ".join(a["intervention"] for a in applied)).strip(" +")
+    if skipped:
+        t["parameter_effects_skipped"] = skipped
     return t

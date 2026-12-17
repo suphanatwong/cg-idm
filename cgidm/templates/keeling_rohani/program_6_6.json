@@ -23,7 +23,10 @@
     "Z": "recovered"
   },
   "accepts_modifiers": [],
-  "constraints": [],
+  "constraints": [
+    "All parameters must be positive. Remember, X, Y, Z and N all refer to integer numbers."
+  ],
+  "units": "days",
   "references": [
     {
       "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 6.6: SIR model with two types of imports.",
@@ -40,17 +43,56 @@
     "Z"
   ],
   "parameters": {
-    "beta": "transmission rate",
-    "gamma": "recovery rate",
-    "mu": "per-capita death rate (births mu*N keep N constant)",
-    "epsilon": "external force of infection on susceptibles",
-    "delta": "rate infectious individuals arrive from outside"
+    "mu": "is the per capita death rate",
+    "beta": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission",
+    "epsilon": "is the import rate due to an external force of infection",
+    "delta": "is the import rate due to infectious individuals immigrating into the population",
+    "gamma": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period",
+    "N": "is the population size -- assumed to be constant. We assume Z(0)=N-X(0)-Y(0)"
   },
   "ode": {
     "dX": "mu*N - beta*X*Y/N - epsilon*X - mu*X",
     "dY": "beta*X*Y/N + epsilon*X + delta - gamma*Y - mu*Y",
     "dZ": "gamma*Y - mu*Z"
   },
+  "parameter_table": [
+    {
+      "symbol": "β",
+      "description": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+      "symbol": "γ",
+      "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+      "symbol": "μ",
+      "description": "is the per capita death rate"
+    },
+    {
+      "symbol": "ε",
+      "description": "is the import rate due to an external force of infection"
+    },
+    {
+      "symbol": "δ",
+      "description": "is the import rate due to infectious individuals immigrating into the population"
+    },
+    {
+      "symbol": "X(0)",
+      "description": "is the initial number or density of susceptible individuals"
+    },
+    {
+      "symbol": "Y(0)",
+      "description": "is the initial number or density of infectious individuals"
+    },
+    {
+      "symbol": "N",
+      "description": "is the population size -- assumed to be constant. We assume Z(0)=N-X(0)-Y(0)"
+    }
+  ],
+  "nonconserved": [
+    "mu",
+    "delta"
+  ],
   "events": [
     {
       "event": "infection",
@@ -76,38 +118,38 @@
       }
     },
     {
-      "event": "death of susceptible",
+      "event": "death susceptible",
       "rate": "mu*X",
       "change": {
         "X": -1
       }
     },
     {
-      "event": "death of infectious",
+      "event": "death infected",
       "rate": "mu*Y",
       "change": {
         "Y": -1
       }
     },
     {
-      "event": "death of recovered",
+      "event": "death recovered",
       "rate": "mu*Z",
       "change": {
         "Z": -1
       }
     },
     {
-      "event": "external infection",
-      "rate": "epsilon*X",
+      "event": "import via immigration",
+      "rate": "delta",
       "change": {
-        "X": -1,
         "Y": 1
       }
     },
     {
-      "event": "infectious immigrant",
-      "rate": "delta",
+      "event": "import via external infection",
+      "rate": "epsilon*X",
       "change": {
+        "X": -1,
         "Y": 1
       }
     }
@@ -122,9 +164,7 @@
   },
   "notes": [
     "`ode` is the mean-field (deterministic) version; the program simulates the `events` stochastically.",
-    "Immigration (delta) adds individuals, so flows are not conserved."
+    "The page's dY prints beta*X*Y without /N; the page's dX, its event table and the code use beta*X*Y/N, which is used here."
   ],
-  "verify_skip": [
-    "conservation"
-  ]
+  "verify_skip": []
 }

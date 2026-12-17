@@ -4,7 +4,7 @@
   "title": "SIR model with constant additive noise",
   "chapter": "6. Stochastic dynamics",
   "kind": "sde",
-  "description": "SIR in numbers with Gaussian noise added to the transmission term only (time-stepped with step dt).",
+  "description": "SIR in numbers with noise f*xi added to the transmission term only (time-stepped with step dt).",
   "tags": [
     "SIR",
     "vital_dynamics",
@@ -21,7 +21,10 @@
     "Z": "recovered"
   },
   "accepts_modifiers": [],
-  "constraints": [],
+  "constraints": [
+    "All parameters must be positive. Remember, X, Y and N all refer to numbers.A time step δt also has to be defined and this sets both the integration step and scales the noise term ξ."
+  ],
+  "units": "days",
   "references": [
     {
       "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 6.1: SIR model with constant additive noise.",
@@ -38,35 +41,71 @@
     "Z"
   ],
   "parameters": {
-    "beta": "transmission rate",
-    "gamma": "recovery rate",
-    "mu": "per-capita death rate (births mu*N keep N constant)"
+    "mu": "is the per capita birth and death rate",
+    "beta": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission",
+    "gamma": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
   },
   "ode": {
     "dX": "mu*N - beta*X*Y/N - mu*X",
     "dY": "beta*X*Y/N - gamma*Y - mu*Y",
     "dZ": "gamma*Y - mu*Z"
   },
+  "parameter_table": [
+    {
+      "symbol": "β",
+      "description": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+      "symbol": "f",
+      "description": "amount of noise experienced in the transmission term"
+    },
+    {
+      "symbol": "ξ",
+      "description": "noise term which is generated as a function of the time step"
+    },
+    {
+      "symbol": "γ",
+      "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+      "symbol": "μ",
+      "description": "is the per capita birth and death rate"
+    },
+    {
+      "symbol": "X(0)",
+      "description": "is the initial number or density of susceptible individuals"
+    },
+    {
+      "symbol": "Y(0)",
+      "description": "is the initial number or density of infectious individuals"
+    },
+    {
+      "symbol": "N",
+      "description": "is the population size -- assumed to be constant"
+    }
+  ],
   "events": [
     {
       "event": "noise",
-      "rate": "noise*xi(t)",
+      "rate": "f*xi",
       "change": {
         "X": -1,
         "Y": 1
       },
-      "note": "xi ~ N(0, 1) drawn each step, scaled by the step size"
+      "note": "xi drawn each time step, scaled by the step size"
     }
   ],
   "defaults": {
     "beta": 1.0,
-    "noise": 10,
+    "f": 10,
     "gamma": 0.1,
     "mu": 5.479452054794521e-05,
     "N": 1000000.0
   },
   "notes": [
-    "`ode` is the mean-field (deterministic) version; the program simulates the `events` stochastically."
+    "`ode` is the mean-field (deterministic) version; the program simulates the `events` stochastically. The noise f*xi is in `events`.",
+    "The page's dY prints beta*X*Y without /N; the page's dX, its event table and the code use beta*X*Y/N, which is used here.",
+    "The page gives no equation for Z (Z = N - X - Y); it is written out here."
   ],
   "verify_skip": []
 }

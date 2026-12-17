@@ -1,10 +1,10 @@
 {
   "name": "KR_7_3",
   "program": "7.3",
-  "title": "Coupled lattice model with commuter-like coupling",
+  "title": "Coupled-lattice model with commuter-like coupling",
   "chapter": "7. Spatial models",
   "kind": "ode",
-  "description": "n x n lattice of SIR subpopulations; each interacts with its 4 nearest neighbours at rate rho. N_ij = X_ij + Y_ij + Z_ij. Instantiated as a 3 x 3 lattice (code default 25 x 25).",
+  "description": "n x n lattice of SIR subpopulations; each interacts with its nearest neighbours at rate rho (rho_ij = rho for neighbours, 0 otherwise). N_ij = X_ij + Y_ij + Z_ij. Instantiated as a 3 x 3 lattice (code default 25 x 25).",
   "tags": [
     "SIR",
     "metapopulation",
@@ -47,11 +47,12 @@
   },
   "accepts_modifiers": [],
   "constraints": [
-    "sum_j rho_ji <= 1, so rho <= 1/(number of neighbours)"
+    "All parameters must be positive, and X(0)+Y(0)≤N(0). It is also expected that Σj ρji ≤ 1, hence ρ≤1/(number of neighbours)"
   ],
+  "units": "days",
   "references": [
     {
-      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 7.3: Coupled lattice model with commuter-like coupling.",
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 7.3: Coupled-lattice model with commuter-like coupling.",
       "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter7/program_7_3/"
     },
     {
@@ -89,52 +90,98 @@
     "Z_33"
   ],
   "parameters": {
-    "beta": "within-subpopulation transmission rate",
-    "gamma": "recovery rate",
-    "mu": "per-capita death rate",
-    "f": "birth rate into each subpopulation (K&R nu)",
-    "rho": "coupling to each neighbouring subpopulation"
+    "nu": "is the total birth rate into each subpopulation, throughout we assume that ν=μN",
+    "beta": "is the transmission rate within the subpopulation",
+    "rho": "is the rate at which individuals interact with their neighbouring environment. Note ρ measures interaction and hence can be due to movement of susceptibles or infected individuals",
+    "mu": "is the per capita death rate .",
+    "gamma": "is called the removal or recovery rate"
   },
   "ode": {
-    "dX_11": "f - (beta*(1 - 4*rho)*X_11*Y_11/N_11 + beta*rho*X_11*Y_21/N_11 + beta*rho*X_11*Y_12/N_11) - mu*X_11",
-    "dY_11": "beta*(1 - 4*rho)*X_11*Y_11/N_11 + beta*rho*X_11*Y_21/N_11 + beta*rho*X_11*Y_12/N_11 - (gamma + mu)*Y_11",
+    "dX_11": "nu - beta*X_11*((1 - 2*rho)*Y_11 + rho*(Y_21 + Y_12))/((1 - 2*rho)*N_11 + rho*(N_21 + N_12)) - mu*X_11",
+    "dY_11": "beta*X_11*((1 - 2*rho)*Y_11 + rho*(Y_21 + Y_12))/((1 - 2*rho)*N_11 + rho*(N_21 + N_12)) - gamma*Y_11 - mu*Y_11",
     "dZ_11": "gamma*Y_11 - mu*Z_11",
-    "dX_12": "f - (beta*(1 - 4*rho)*X_12*Y_12/N_12 + beta*rho*X_12*Y_22/N_12 + beta*rho*X_12*Y_11/N_12 + beta*rho*X_12*Y_13/N_12) - mu*X_12",
-    "dY_12": "beta*(1 - 4*rho)*X_12*Y_12/N_12 + beta*rho*X_12*Y_22/N_12 + beta*rho*X_12*Y_11/N_12 + beta*rho*X_12*Y_13/N_12 - (gamma + mu)*Y_12",
+    "dX_12": "nu - beta*X_12*((1 - 3*rho)*Y_12 + rho*(Y_22 + Y_11 + Y_13))/((1 - 3*rho)*N_12 + rho*(N_22 + N_11 + N_13)) - mu*X_12",
+    "dY_12": "beta*X_12*((1 - 3*rho)*Y_12 + rho*(Y_22 + Y_11 + Y_13))/((1 - 3*rho)*N_12 + rho*(N_22 + N_11 + N_13)) - gamma*Y_12 - mu*Y_12",
     "dZ_12": "gamma*Y_12 - mu*Z_12",
-    "dX_13": "f - (beta*(1 - 4*rho)*X_13*Y_13/N_13 + beta*rho*X_13*Y_23/N_13 + beta*rho*X_13*Y_12/N_13) - mu*X_13",
-    "dY_13": "beta*(1 - 4*rho)*X_13*Y_13/N_13 + beta*rho*X_13*Y_23/N_13 + beta*rho*X_13*Y_12/N_13 - (gamma + mu)*Y_13",
+    "dX_13": "nu - beta*X_13*((1 - 2*rho)*Y_13 + rho*(Y_23 + Y_12))/((1 - 2*rho)*N_13 + rho*(N_23 + N_12)) - mu*X_13",
+    "dY_13": "beta*X_13*((1 - 2*rho)*Y_13 + rho*(Y_23 + Y_12))/((1 - 2*rho)*N_13 + rho*(N_23 + N_12)) - gamma*Y_13 - mu*Y_13",
     "dZ_13": "gamma*Y_13 - mu*Z_13",
-    "dX_21": "f - (beta*(1 - 4*rho)*X_21*Y_21/N_21 + beta*rho*X_21*Y_11/N_21 + beta*rho*X_21*Y_31/N_21 + beta*rho*X_21*Y_22/N_21) - mu*X_21",
-    "dY_21": "beta*(1 - 4*rho)*X_21*Y_21/N_21 + beta*rho*X_21*Y_11/N_21 + beta*rho*X_21*Y_31/N_21 + beta*rho*X_21*Y_22/N_21 - (gamma + mu)*Y_21",
+    "dX_21": "nu - beta*X_21*((1 - 3*rho)*Y_21 + rho*(Y_11 + Y_31 + Y_22))/((1 - 3*rho)*N_21 + rho*(N_11 + N_31 + N_22)) - mu*X_21",
+    "dY_21": "beta*X_21*((1 - 3*rho)*Y_21 + rho*(Y_11 + Y_31 + Y_22))/((1 - 3*rho)*N_21 + rho*(N_11 + N_31 + N_22)) - gamma*Y_21 - mu*Y_21",
     "dZ_21": "gamma*Y_21 - mu*Z_21",
-    "dX_22": "f - (beta*(1 - 4*rho)*X_22*Y_22/N_22 + beta*rho*X_22*Y_12/N_22 + beta*rho*X_22*Y_32/N_22 + beta*rho*X_22*Y_21/N_22 + beta*rho*X_22*Y_23/N_22) - mu*X_22",
-    "dY_22": "beta*(1 - 4*rho)*X_22*Y_22/N_22 + beta*rho*X_22*Y_12/N_22 + beta*rho*X_22*Y_32/N_22 + beta*rho*X_22*Y_21/N_22 + beta*rho*X_22*Y_23/N_22 - (gamma + mu)*Y_22",
+    "dX_22": "nu - beta*X_22*((1 - 4*rho)*Y_22 + rho*(Y_12 + Y_32 + Y_21 + Y_23))/((1 - 4*rho)*N_22 + rho*(N_12 + N_32 + N_21 + N_23)) - mu*X_22",
+    "dY_22": "beta*X_22*((1 - 4*rho)*Y_22 + rho*(Y_12 + Y_32 + Y_21 + Y_23))/((1 - 4*rho)*N_22 + rho*(N_12 + N_32 + N_21 + N_23)) - gamma*Y_22 - mu*Y_22",
     "dZ_22": "gamma*Y_22 - mu*Z_22",
-    "dX_23": "f - (beta*(1 - 4*rho)*X_23*Y_23/N_23 + beta*rho*X_23*Y_13/N_23 + beta*rho*X_23*Y_33/N_23 + beta*rho*X_23*Y_22/N_23) - mu*X_23",
-    "dY_23": "beta*(1 - 4*rho)*X_23*Y_23/N_23 + beta*rho*X_23*Y_13/N_23 + beta*rho*X_23*Y_33/N_23 + beta*rho*X_23*Y_22/N_23 - (gamma + mu)*Y_23",
+    "dX_23": "nu - beta*X_23*((1 - 3*rho)*Y_23 + rho*(Y_13 + Y_33 + Y_22))/((1 - 3*rho)*N_23 + rho*(N_13 + N_33 + N_22)) - mu*X_23",
+    "dY_23": "beta*X_23*((1 - 3*rho)*Y_23 + rho*(Y_13 + Y_33 + Y_22))/((1 - 3*rho)*N_23 + rho*(N_13 + N_33 + N_22)) - gamma*Y_23 - mu*Y_23",
     "dZ_23": "gamma*Y_23 - mu*Z_23",
-    "dX_31": "f - (beta*(1 - 4*rho)*X_31*Y_31/N_31 + beta*rho*X_31*Y_21/N_31 + beta*rho*X_31*Y_32/N_31) - mu*X_31",
-    "dY_31": "beta*(1 - 4*rho)*X_31*Y_31/N_31 + beta*rho*X_31*Y_21/N_31 + beta*rho*X_31*Y_32/N_31 - (gamma + mu)*Y_31",
+    "dX_31": "nu - beta*X_31*((1 - 2*rho)*Y_31 + rho*(Y_21 + Y_32))/((1 - 2*rho)*N_31 + rho*(N_21 + N_32)) - mu*X_31",
+    "dY_31": "beta*X_31*((1 - 2*rho)*Y_31 + rho*(Y_21 + Y_32))/((1 - 2*rho)*N_31 + rho*(N_21 + N_32)) - gamma*Y_31 - mu*Y_31",
     "dZ_31": "gamma*Y_31 - mu*Z_31",
-    "dX_32": "f - (beta*(1 - 4*rho)*X_32*Y_32/N_32 + beta*rho*X_32*Y_22/N_32 + beta*rho*X_32*Y_31/N_32 + beta*rho*X_32*Y_33/N_32) - mu*X_32",
-    "dY_32": "beta*(1 - 4*rho)*X_32*Y_32/N_32 + beta*rho*X_32*Y_22/N_32 + beta*rho*X_32*Y_31/N_32 + beta*rho*X_32*Y_33/N_32 - (gamma + mu)*Y_32",
+    "dX_32": "nu - beta*X_32*((1 - 3*rho)*Y_32 + rho*(Y_22 + Y_31 + Y_33))/((1 - 3*rho)*N_32 + rho*(N_22 + N_31 + N_33)) - mu*X_32",
+    "dY_32": "beta*X_32*((1 - 3*rho)*Y_32 + rho*(Y_22 + Y_31 + Y_33))/((1 - 3*rho)*N_32 + rho*(N_22 + N_31 + N_33)) - gamma*Y_32 - mu*Y_32",
     "dZ_32": "gamma*Y_32 - mu*Z_32",
-    "dX_33": "f - (beta*(1 - 4*rho)*X_33*Y_33/N_33 + beta*rho*X_33*Y_23/N_33 + beta*rho*X_33*Y_32/N_33) - mu*X_33",
-    "dY_33": "beta*(1 - 4*rho)*X_33*Y_33/N_33 + beta*rho*X_33*Y_23/N_33 + beta*rho*X_33*Y_32/N_33 - (gamma + mu)*Y_33",
+    "dX_33": "nu - beta*X_33*((1 - 2*rho)*Y_33 + rho*(Y_23 + Y_32))/((1 - 2*rho)*N_33 + rho*(N_23 + N_32)) - mu*X_33",
+    "dY_33": "beta*X_33*((1 - 2*rho)*Y_33 + rho*(Y_23 + Y_32))/((1 - 2*rho)*N_33 + rho*(N_23 + N_32)) - gamma*Y_33 - mu*Y_33",
     "dZ_33": "gamma*Y_33 - mu*Z_33"
   },
+  "parameter_table": [
+    {
+      "symbol": "n",
+      "description": "is the size of the lattice, such that there are n × n subpopulations arranged in a 2D grid"
+    },
+    {
+      "symbol": "β",
+      "description": "is the transmission rate within the subpopulation"
+    },
+    {
+      "symbol": "γ",
+      "description": "is called the removal or recovery rate"
+    },
+    {
+      "symbol": "ν",
+      "description": "is the total birth rate into each subpopulation, throughout we assume that ν=μN"
+    },
+    {
+      "symbol": "μ",
+      "description": "is the per capita death rate ."
+    },
+    {
+      "symbol": "ρ",
+      "description": "is the rate at which individuals interact with their neighbouring environment. Note ρ measures interaction and hence can be due to movement of susceptibles or infected individuals"
+    },
+    {
+      "symbol": "X(0)",
+      "description": "is the initial number of susceptible individuals in a subpopulation"
+    },
+    {
+      "symbol": "nI",
+      "description": "is the number of subpopulations (randomly distributed) that contain infection"
+    },
+    {
+      "symbol": "Y(0)",
+      "description": "is the initial number of infectious individuals in a subpopulation that contains infection. Y(0)=0.001*X(0)"
+    },
+    {
+      "symbol": "N(0)",
+      "description": "is the initial number of individuals in a subpopulation."
+    }
+  ],
+  "nonconserved": [
+    "nu",
+    "mu"
+  ],
   "defaults": {
     "n": 25,
     "beta": 1.0,
     "gamma": 0.1,
     "mu": 0.0001,
-    "f": 0.0001,
+    "nu": "mu*N",
     "rho": 0.1
   },
   "notes": [
-    "As in the code, the within-cell term uses (1 - 4*rho) even on the edges.",
-    "Recovered Z_ij is implicit in the code; written out here."
+    "The page gives no equation for Z_ij (Z_ij = N_ij - X_ij - Y_ij); it is written out here.",
+    "As on the page, the sums over j run over a cell's actual neighbours (2 at a corner, 3 on an edge, 4 inside) and the denominator is the weighted population (1 - sum_j rho_ij)*N_i + sum_j rho_ij*N_j. The code instead uses (1 - 4*rho) everywhere and divides by the cell's own N_ij."
   ],
   "verify_skip": []
 }

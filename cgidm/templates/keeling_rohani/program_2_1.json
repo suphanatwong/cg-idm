@@ -28,8 +28,9 @@
     }
   },
   "constraints": [
-    "S(0) + I(0) <= 1"
+    "All parameters must be positive, and S(0)+I(0) ≤ 1."
   ],
+  "units": "days",
   "references": [
     {
       "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 2.1: Simple SIR model.",
@@ -46,14 +47,32 @@
     "R"
   ],
   "parameters": {
-    "beta": "transmission rate",
-    "gamma": "recovery rate (1/gamma = infectious period)"
+    "beta": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission",
+    "gamma": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
   },
   "ode": {
     "dS": "-beta*S*I",
     "dI": "beta*S*I - gamma*I",
     "dR": "gamma*I"
   },
+  "parameter_table": [
+    {
+      "symbol": "β",
+      "description": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+      "symbol": "γ",
+      "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+      "symbol": "S(0)",
+      "description": "is the initial proportion of the population that are susceptible"
+    },
+    {
+      "symbol": "I(0)",
+      "description": "is the initial proportion of the population that are infectious"
+    }
+  ],
   "defaults": {
     "beta": 1.4247,
     "gamma": 0.14286

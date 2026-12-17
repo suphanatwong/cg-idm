@@ -1,10 +1,10 @@
 {
   "name": "KR_7_5",
   "program": "7.5",
-  "title": "Individual-based SIR model",
+  "title": "Individual based SIR model",
   "chapter": "7. Spatial models",
   "kind": "individual_based",
-  "description": "Spatially explicit individual-based SIR: N hosts placed at random in a square; force of infection on i sums over infectious j with power-law kernel K(d) = d^-alpha.",
+  "description": "Spatially explicit individual-based SIR: N hosts placed at random in a square; force of infection on i sums over infectious j with a power-law kernel (exponent alpha).",
   "tags": [
     "SIR",
     "spatial",
@@ -21,10 +21,13 @@
     "R": "recovered"
   },
   "accepts_modifiers": [],
-  "constraints": [],
+  "constraints": [
+    "All parameters must be positive."
+  ],
+  "units": "days",
   "references": [
     {
-      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 7.5: Individual-based SIR model.",
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 7.5: Individual based SIR model.",
       "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter7/program_7_5/"
     },
     {
@@ -38,13 +41,39 @@
     "R"
   ],
   "parameters": {
-    "beta": "transmission rate (scales the kernel)",
-    "alpha": "kernel power-law exponent",
-    "gamma": "recovery rate",
-    "N": "population size",
-    "Size": "side of the square (km)"
+    "beta": "is the transmission rate which scales the spatial kernel",
+    "alpha": "is the power-law decay associated with the spatial kernel",
+    "gamma": "is called the removal or recovery rate",
+    "N": "is the population size, randomly distributed in 2-D",
+    "Size": "is the length of the 2-D square in which simulations take place"
   },
   "ode": null,
+  "parameter_table": [
+    {
+      "symbol": "Size",
+      "description": "is the length of the 2-D square in which simulations take place"
+    },
+    {
+      "symbol": "N",
+      "description": "is the population size, randomly distributed in 2-D"
+    },
+    {
+      "symbol": "β",
+      "description": "is the transmission rate which scales the spatial kernel"
+    },
+    {
+      "symbol": "α",
+      "description": "is the power-law decay associated with the spatial kernel"
+    },
+    {
+      "symbol": "γ",
+      "description": "is called the removal or recovery rate"
+    },
+    {
+      "symbol": "Y(0)",
+      "description": "is the number of initially infected individuals"
+    }
+  ],
   "defaults": {},
   "notes": [
     "Not an ODE system; no `ode`."

@@ -4,7 +4,7 @@
   "title": "SIR model with 2 risk classes and targeted vaccination",
   "chapter": "8. Controlling infectious diseases",
   "kind": "ode",
-  "description": "Two risk groups (H, L) with a 2x2 transmission matrix; a proportion p_i of each group's newborns is vaccinated from tV. Total death rate mu = mu_H + mu_L.",
+  "description": "Two risk groups (H, L) with a 2x2 transmission matrix; a proportion p_X of each group's newborns is vaccinated from t_V. Total death rate mu = mu_H + mu_L.",
   "tags": [
     "SIR",
     "risk_groups",
@@ -30,8 +30,9 @@
   },
   "accepts_modifiers": [],
   "constraints": [
-    "0 <= p_H, p_L <= 1"
+    "All parameters must be positive. n_H ≤ 1, I_H(0)≤ n_H, I_L(0)≤ (1-n_H), S_H(0)≤ n_H, S_L(0)≤ (1-n_H)."
   ],
+  "units": "years",
   "references": [
     {
       "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 8.4: SIR model with 2 risk classes and targeted vaccination.",
@@ -51,43 +52,88 @@
     "R_L"
   ],
   "parameters": {
-    "beta_HH": "transmission rate, high to high",
-    "beta_HL": "to high from low",
-    "beta_LH": "to low from high",
-    "beta_LL": "transmission rate, low to low",
-    "gamma_H": "recovery rate, high-risk",
-    "gamma_L": "recovery rate, low-risk",
-    "mu_H": "birth rate into the high-risk group",
-    "mu_L": "birth rate into the low-risk group",
-    "mu": "per-capita death rate (= mu_H + mu_L)",
-    "p_H": "proportion of high-risk newborns vaccinated (0 before tV)",
-    "p_L": "proportion of low-risk newborns vaccinated (0 before tV)"
+    "mu_H": "is the birth rate for the high risk group. The proportion of the population in the high-risk group is μ_H/μ",
+    "p_H": "is the proportion of the high-risk group that are vaccinated at birth",
+    "beta_HH": "is the matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_HH)",
+    "beta_HL": "is the matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_HL)",
+    "mu": "is the per capita death rate and is equal to μ_H+μ_L",
+    "gamma": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period",
+    "mu_L": "is the birth rate for the low risk group. The proportion of the population in the high-risk group is μ_L/μ",
+    "p_L": "is the proportion of the low-risk group that are vaccinated at birth",
+    "beta_LH": "is the matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_LH)",
+    "beta_LL": "is the matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_LL)"
   },
   "ode": {
     "dS_H": "mu_H*(1 - p_H) - (beta_HH*I_H + beta_HL*I_L)*S_H - mu*S_H",
-    "dI_H": "(beta_HH*I_H + beta_HL*I_L)*S_H - gamma_H*I_H - mu*I_H",
-    "dR_H": "mu_H*p_H + gamma_H*I_H - mu*R_H",
+    "dI_H": "(beta_HH*I_H + beta_HL*I_L)*S_H - gamma*I_H - mu*I_H",
+    "dR_H": "mu_H*p_H + gamma*I_H - mu*R_H",
     "dS_L": "mu_L*(1 - p_L) - (beta_LH*I_H + beta_LL*I_L)*S_L - mu*S_L",
-    "dI_L": "(beta_LH*I_H + beta_LL*I_L)*S_L - gamma_L*I_L - mu*I_L",
-    "dR_L": "mu_L*p_L + gamma_L*I_L - mu*R_L"
+    "dI_L": "(beta_LH*I_H + beta_LL*I_L)*S_L - gamma*I_L - mu*I_L",
+    "dR_L": "mu_L*p_L + gamma*I_L - mu*R_L"
   },
+  "parameter_table": [
+    {
+      "symbol": "β",
+      "description": "is the matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+      "symbol": "γ",
+      "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+      "symbol": "μ_H",
+      "description": "is the birth rate for the high risk group. The proportion of the population in the high-risk group is μ_H/μ"
+    },
+    {
+      "symbol": "μ_L",
+      "description": "is the birth rate for the low risk group. The proportion of the population in the high-risk group is μ_L/μ"
+    },
+    {
+      "symbol": "μ",
+      "description": "is the per capita death rate and is equal to μ_H+μ_L"
+    },
+    {
+      "symbol": "p_H",
+      "description": "is the proportion of the high-risk group that are vaccinated at birth"
+    },
+    {
+      "symbol": "p_L",
+      "description": "is the proportion of the low-risk group that are vaccinated at birth"
+    },
+    {
+      "symbol": "t_V",
+      "description": "is the time at which the vaccination program is begun"
+    },
+    {
+      "symbol": "S_X(0)",
+      "description": "is the initial proportion of the population that are both susceptible and in risk group X"
+    },
+    {
+      "symbol": "I_X(0)",
+      "description": "is the initial proportion of the population that are both infectious and in risk group X"
+    }
+  ],
+  "nonconserved": [
+    "mu_H",
+    "mu_L",
+    "mu"
+  ],
   "defaults": {
     "beta_HH": 1,
     "beta_HL": 0.01,
     "beta_LH": 0.01,
     "beta_LL": 0.1,
-    "gamma": [
-      0.1,
-      0.1
-    ],
+    "gamma": 0.1,
     "mu_H": 1e-05,
     "mu_L": 4e-05,
     "p_H": 0.4,
     "p_L": 0.1,
-    "tV": 18250
+    "t_V": 18250
   },
   "notes": [
-    "Recovered classes are implicit in the code; written out here."
+    "The page gives the high-risk equations; the low-risk ones are the same with H and L swapped.",
+    "The page gives no equation for R_H, R_L (R_H, R_L = n_X - S_X - I_X); it is written out here.",
+    "The code allows one gamma per group (both 0.1); the page uses a single gamma."
   ],
   "verify_skip": []
 }

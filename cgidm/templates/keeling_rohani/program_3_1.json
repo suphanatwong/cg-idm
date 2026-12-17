@@ -22,8 +22,9 @@
   },
   "accepts_modifiers": [],
   "constraints": [
-    "n_H = proportion in high-risk group"
+    "All parameters must be positive, and n_H ≤ 1, I_H(0)≤ n_H, I_L(0)≤ 1-n_H."
   ],
+  "units": "years",
   "references": [
     {
       "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 3.1: SIS model with 2 risk groups.",
@@ -41,18 +42,40 @@
     "I_L"
   ],
   "parameters": {
-    "beta_HH": "transmission rate, high-risk to high-risk",
-    "beta_HL": "transmission rate to high-risk from low-risk",
-    "beta_LH": "transmission rate to low-risk from high-risk",
-    "beta_LL": "transmission rate, low-risk to low-risk",
-    "gamma": "recovery rate"
+    "beta_HH": "is the matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_HH)",
+    "beta_HL": "is the matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_HL)",
+    "gamma": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period",
+    "beta_LH": "is the matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_LH)",
+    "beta_LL": "is the matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission (this parameter: β_LL)"
   },
   "ode": {
-    "dS_H": "-(beta_HH*I_H + beta_HL*I_L)*S_H + gamma*I_H",
-    "dI_H": "(beta_HH*I_H + beta_HL*I_L)*S_H - gamma*I_H",
-    "dS_L": "-(beta_LH*I_H + beta_LL*I_L)*S_L + gamma*I_L",
-    "dI_L": "(beta_LH*I_H + beta_LL*I_L)*S_L - gamma*I_L"
+    "dS_H": "-(beta_HH*S_H*I_H + beta_HL*S_H*I_L) + gamma*I_H",
+    "dI_H": "beta_HH*S_H*I_H + beta_HL*S_H*I_L - gamma*I_H",
+    "dS_L": "-(beta_LH*S_L*I_H + beta_LL*S_L*I_L) + gamma*I_L",
+    "dI_L": "beta_LH*S_L*I_H + beta_LL*S_L*I_L - gamma*I_L"
   },
+  "parameter_table": [
+    {
+      "symbol": "β",
+      "description": "is the matrix of transmission rates and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+      "symbol": "γ",
+      "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+      "symbol": "n_H",
+      "description": "is the proportion of the population that are in the high risk group"
+    },
+    {
+      "symbol": "I_H(0)",
+      "description": "is the initial proportion of the population that are both infectious and in the high risk group"
+    },
+    {
+      "symbol": "I_L(0)",
+      "description": "is the initial proportion of the population that are both infectious and in the low risk group"
+    }
+  ],
   "defaults": {
     "beta_HH": 10,
     "beta_HL": 0.1,
@@ -61,6 +84,8 @@
     "gamma": 1,
     "n_H": 0.2
   },
-  "notes": [],
+  "notes": [
+    "The page gives only dI_H and dI_L (S_H = n_H - I_H, S_L = 1 - n_H - I_L); dS_H and dS_L are written out here."
+  ],
   "verify_skip": []
 }

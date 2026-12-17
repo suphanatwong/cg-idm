@@ -1,6 +1,6 @@
 {
   "name": "vector_host_SIS_SI",
-  "description": "Ross-Macdonald style host-vector model: humans are SIS (S_h, I_h), mosquitoes are SI (S_m, I_m, infectious for life). Transmission happens only between hosts and vectors via bites.",
+  "description": "Ross-Macdonald host-vector model: hosts are SIS (S_h, I_h), vectors are SI (S_v, I_v, infectious for life). Transmission happens only between hosts and vectors via bites; vectors bite at rate a, a bite transmits with probability p_h (vector to host) or p_v (host to vector).",
   "features": {
     "transmission_route": "vector",
     "infection_outcome": "SIS"
@@ -8,8 +8,8 @@
   "roles": {
     "S_h": "susceptible",
     "I_h": "infectious",
-    "S_m": "susceptible",
-    "I_m": "infectious"
+    "S_v": "susceptible",
+    "I_v": "infectious"
   },
   "accepts_modifiers": [
     "density",
@@ -22,6 +22,7 @@
     "death",
     "imports",
     "vital",
+    "newborn_vaccination",
     "mortality"
   ],
   "references": [
@@ -37,18 +38,19 @@
   "compartments": [
     "S_h",
     "I_h",
-    "S_m",
-    "I_m"
+    "S_v",
+    "I_v"
   ],
   "parameters": {
-    "c_m": "mosquito bite rate",
-    "rho": "transmission probability per bite",
-    "nu": "human recovery rate"
+    "a": "biting rate (bites per vector per unit time)",
+    "p_h": "probability a bite by an infectious vector infects a susceptible host",
+    "p_v": "probability a bite on an infectious host infects a susceptible vector",
+    "r": "host recovery rate"
   },
   "ode": {
-    "dS_h": "-c_m*rho*S_h*I_m/N_h + nu*I_h",
-    "dI_h": "c_m*rho*S_h*I_m/N_h - nu*I_h",
-    "dS_m": "-c_m*rho*S_m*I_h/N_h",
-    "dI_m": "c_m*rho*S_m*I_h/N_h"
+    "dS_h": "-a*p_h*S_h*I_v/N_h + r*I_h",
+    "dI_h": "a*p_h*S_h*I_v/N_h - r*I_h",
+    "dS_v": "-a*p_v*S_v*I_h/N_h",
+    "dI_v": "a*p_v*S_v*I_h/N_h"
   }
 }

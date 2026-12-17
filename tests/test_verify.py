@@ -22,19 +22,21 @@ def test_keys_pass(case):
 
 
 def test_dropped_outflow_unbalanced():
-    key, spec = _load("ex2_measles_vacc")
-    key.ode["dE"] = "c*rho*S*I/N - mu*E"          # dropped sigma*E outflow
+    key, spec = _load("lab2_2_seir_closed")
+    key.ode["dE"] = "beta*S*I/N"                  # dropped sigma*E outflow
     assert any("not balanced" in i for i in verify(key, spec))
 
 
 def test_undeclared_symbol():
-    key, spec = _load("ex2_measles_vacc")
-    key.ode["dI"] = "sigma*E - gamma*I - mu*I"
+    key, spec = _load("lab2_2_seir_closed")
+    key.ode["dI"] = "sigma*E - gamma*I"
     assert any("Undeclared" in i for i in verify(key, spec))
 
 
 def test_unused_intervention_param():
-    key, spec = _load("ex1_malaria_bednet")
+    key, spec = _load("lab3_2_malaria_bednet")
+    key.ode = {k: v.replace("c_m*(1 - int_efficacy*Heaviside(t - 250))", "c_m")
+               for k, v in key.ode.items()}
     del key.parameters["int_efficacy"]
     key.parameters["c_m"] = "bite rate"
     issues = verify(key, spec)
@@ -42,7 +44,7 @@ def test_unused_intervention_param():
 
 
 def test_missing_ode():
-    key, spec = _load("ex2_measles_vacc")
+    key, spec = _load("lab2_2_seir_closed")
     del key.ode["dR"]
     assert any("Missing ODE" in i for i in verify(key, spec))
 

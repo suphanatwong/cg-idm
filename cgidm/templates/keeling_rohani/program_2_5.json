@@ -28,8 +28,9 @@
     }
   },
   "constraints": [
-    "I(0) <= 1"
+    "All parameters must be positive, and I(0) ≤ 1. Note that S=1-I."
   ],
+  "units": "days",
   "references": [
     {
       "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 2.5: The SIS model.",
@@ -45,19 +46,31 @@
     "I"
   ],
   "parameters": {
-    "beta": "transmission rate",
-    "gamma": "recovery rate (1/gamma = infectious period)"
+    "gamma": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period",
+    "beta": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
   },
   "ode": {
-    "dS": "-beta*S*I + gamma*I",
+    "dS": "gamma*I - beta*I*S",
     "dI": "beta*S*I - gamma*I"
   },
+  "parameter_table": [
+    {
+      "symbol": "β",
+      "description": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+      "symbol": "γ",
+      "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+      "symbol": "I(0)",
+      "description": "is the initial proportion of the population that are infectious"
+    }
+  ],
   "defaults": {
     "beta": 1.4247,
     "gamma": 0.14286
   },
-  "notes": [
-    "The page notes S = 1 - I, so the S equation is redundant."
-  ],
+  "notes": [],
   "verify_skip": []
 }

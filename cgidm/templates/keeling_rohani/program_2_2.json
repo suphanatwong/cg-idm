@@ -33,8 +33,9 @@
     }
   },
   "constraints": [
-    "S(0) + I(0) <= 1"
+    "All parameters must be positive, and S(0)+I(0) ≤ 1."
   ],
+  "units": "days",
   "references": [
     {
       "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 2.2: SIR model with births and deaths.",
@@ -51,15 +52,37 @@
     "R"
   ],
   "parameters": {
-    "beta": "transmission rate",
-    "gamma": "recovery rate (1/gamma = infectious period)",
-    "mu": "per-capita death rate (= population birth rate)"
+    "mu": "is the per capita death rate, and the population level birth rate",
+    "beta": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission",
+    "gamma": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
   },
   "ode": {
     "dS": "mu - beta*S*I - mu*S",
     "dI": "beta*S*I - gamma*I - mu*I",
     "dR": "gamma*I - mu*R"
   },
+  "parameter_table": [
+    {
+      "symbol": "μ",
+      "description": "is the per capita death rate, and the population level birth rate"
+    },
+    {
+      "symbol": "β",
+      "description": "is the transmission rate and incorporates the encounter rate between susceptible and infectious individuals together with the probability of transmission"
+    },
+    {
+      "symbol": "γ",
+      "description": "is called the removal or recovery rate, though often we are more interested in its reciprocal (1/γ) which determines the average infectious period"
+    },
+    {
+      "symbol": "S(0)",
+      "description": "is the initial proportion of the population that are susceptible"
+    },
+    {
+      "symbol": "I(0)",
+      "description": "is the initial proportion of the population that are infectious"
+    }
+  ],
   "defaults": {
     "mu": 3.913894324853229e-05,
     "beta": 1.4246575342465753,

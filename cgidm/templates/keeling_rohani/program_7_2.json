@@ -4,14 +4,16 @@
   "title": "SIR metapopulation model for humans",
   "chapter": "7. Spatial models",
   "kind": "ode",
-  "description": "Commuter model: X_ij, Y_ij, Z_ij are hosts currently in location i whose home is j. People commute out at rate l and return at rate r; infection happens where they are. N_i = sum over j of (X_ij + Y_ij + Z_ij). Instantiated with 3 locations (code default 5).",
+  "description": "Commuter model: X_ij, Y_ij, N_ij are hosts currently in location i whose home is j. People commute out at rate l and return at rate r; infection happens where they are, with frequency dependence on everyone in location i. Instantiated with 3 locations (code default 5).",
   "tags": [
     "SIR",
     "metapopulation",
-    "commuting"
+    "commuting",
+    "vital_dynamics"
   ],
   "features": {
     "formalism": "ode",
+    "demography": "births_deaths",
     "population_structure": "metapopulation"
   },
   "roles": {
@@ -33,20 +35,21 @@
     "Y_31": "infectious",
     "Y_32": "infectious",
     "Y_33": "infectious",
-    "Z_11": "recovered",
-    "Z_12": "recovered",
-    "Z_13": "recovered",
-    "Z_21": "recovered",
-    "Z_22": "recovered",
-    "Z_23": "recovered",
-    "Z_31": "recovered",
-    "Z_32": "recovered",
-    "Z_33": "recovered"
+    "N_11": "total",
+    "N_12": "total",
+    "N_13": "total",
+    "N_21": "total",
+    "N_22": "total",
+    "N_23": "total",
+    "N_31": "total",
+    "N_32": "total",
+    "N_33": "total"
   },
   "accepts_modifiers": [],
   "constraints": [
-    "diagonals of l and r are zero"
+    "All parameters must be positive. It is also expected that the diagonal terms of the l and r matrices are all zero."
   ],
+  "units": "days",
   "references": [
     {
       "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 7.2: SIR metapopulation model for humans.",
@@ -76,75 +79,160 @@
     "Y_31",
     "Y_32",
     "Y_33",
-    "Z_11",
-    "Z_12",
-    "Z_13",
-    "Z_21",
-    "Z_22",
-    "Z_23",
-    "Z_31",
-    "Z_32",
-    "Z_33"
+    "N_11",
+    "N_12",
+    "N_13",
+    "N_21",
+    "N_22",
+    "N_23",
+    "N_31",
+    "N_32",
+    "N_33"
   ],
   "parameters": {
-    "beta_1": "transmission rate in location 1",
-    "gamma_1": "recovery rate in location 1",
-    "beta_2": "transmission rate in location 2",
-    "gamma_2": "recovery rate in location 2",
-    "beta_3": "transmission rate in location 3",
-    "gamma_3": "recovery rate in location 3",
-    "l_12": "rate residents of 2 leave home to commute to 1",
-    "r_12": "rate residents of 2 return home from 1",
-    "l_13": "rate residents of 3 leave home to commute to 1",
-    "r_13": "rate residents of 3 return home from 1",
-    "l_21": "rate residents of 1 leave home to commute to 2",
-    "r_21": "rate residents of 1 return home from 2",
-    "l_23": "rate residents of 3 leave home to commute to 2",
-    "r_23": "rate residents of 3 return home from 2",
-    "l_31": "rate residents of 1 leave home to commute to 3",
-    "r_31": "rate residents of 1 return home from 3",
-    "l_32": "rate residents of 2 leave home to commute to 3",
-    "r_32": "rate residents of 2 return home from 3"
+    "nu_11": "is the total birth rate for each spatial class; ν is a matrix of size n × n (this parameter: ν_11)",
+    "beta_1": "is the transmission rate for each subpopulation; β is a vector of length n (this parameter: β_1)",
+    "l_21": "is the rate at which individuals leave their home subpopulation j and commute to subpopulation i. l is a matrix of size n × n (this parameter: l_21)",
+    "l_31": "is the rate at which individuals leave their home subpopulation j and commute to subpopulation i. l is a matrix of size n × n (this parameter: l_31)",
+    "r_21": "is the rate at which individuals return their home subpopulation j from being in subpopulation i. r is a matrix of size n × n (this parameter: r_21)",
+    "r_31": "is the rate at which individuals return their home subpopulation j from being in subpopulation i. r is a matrix of size n × n (this parameter: r_31)",
+    "mu_11": "is the per capita death rate for each spatial class; μ is a vector of length n (this parameter: μ_11)",
+    "gamma_1": "is called the removal or recovery rate for each subpopulation; γ is a vector of length n (this parameter: γ_1)",
+    "nu_12": "is the total birth rate for each spatial class; ν is a matrix of size n × n (this parameter: ν_12)",
+    "l_12": "is the rate at which individuals leave their home subpopulation j and commute to subpopulation i. l is a matrix of size n × n (this parameter: l_12)",
+    "r_12": "is the rate at which individuals return their home subpopulation j from being in subpopulation i. r is a matrix of size n × n (this parameter: r_12)",
+    "mu_12": "is the per capita death rate for each spatial class; μ is a vector of length n (this parameter: μ_12)",
+    "nu_13": "is the total birth rate for each spatial class; ν is a matrix of size n × n (this parameter: ν_13)",
+    "l_13": "is the rate at which individuals leave their home subpopulation j and commute to subpopulation i. l is a matrix of size n × n (this parameter: l_13)",
+    "r_13": "is the rate at which individuals return their home subpopulation j from being in subpopulation i. r is a matrix of size n × n (this parameter: r_13)",
+    "mu_13": "is the per capita death rate for each spatial class; μ is a vector of length n (this parameter: μ_13)",
+    "nu_21": "is the total birth rate for each spatial class; ν is a matrix of size n × n (this parameter: ν_21)",
+    "beta_2": "is the transmission rate for each subpopulation; β is a vector of length n (this parameter: β_2)",
+    "mu_21": "is the per capita death rate for each spatial class; μ is a vector of length n (this parameter: μ_21)",
+    "gamma_2": "is called the removal or recovery rate for each subpopulation; γ is a vector of length n (this parameter: γ_2)",
+    "nu_22": "is the total birth rate for each spatial class; ν is a matrix of size n × n (this parameter: ν_22)",
+    "l_32": "is the rate at which individuals leave their home subpopulation j and commute to subpopulation i. l is a matrix of size n × n (this parameter: l_32)",
+    "r_32": "is the rate at which individuals return their home subpopulation j from being in subpopulation i. r is a matrix of size n × n (this parameter: r_32)",
+    "mu_22": "is the per capita death rate for each spatial class; μ is a vector of length n (this parameter: μ_22)",
+    "nu_23": "is the total birth rate for each spatial class; ν is a matrix of size n × n (this parameter: ν_23)",
+    "l_23": "is the rate at which individuals leave their home subpopulation j and commute to subpopulation i. l is a matrix of size n × n (this parameter: l_23)",
+    "r_23": "is the rate at which individuals return their home subpopulation j from being in subpopulation i. r is a matrix of size n × n (this parameter: r_23)",
+    "mu_23": "is the per capita death rate for each spatial class; μ is a vector of length n (this parameter: μ_23)",
+    "nu_31": "is the total birth rate for each spatial class; ν is a matrix of size n × n (this parameter: ν_31)",
+    "beta_3": "is the transmission rate for each subpopulation; β is a vector of length n (this parameter: β_3)",
+    "mu_31": "is the per capita death rate for each spatial class; μ is a vector of length n (this parameter: μ_31)",
+    "gamma_3": "is called the removal or recovery rate for each subpopulation; γ is a vector of length n (this parameter: γ_3)",
+    "nu_32": "is the total birth rate for each spatial class; ν is a matrix of size n × n (this parameter: ν_32)",
+    "mu_32": "is the per capita death rate for each spatial class; μ is a vector of length n (this parameter: μ_32)",
+    "nu_33": "is the total birth rate for each spatial class; ν is a matrix of size n × n (this parameter: ν_33)",
+    "mu_33": "is the per capita death rate for each spatial class; μ is a vector of length n (this parameter: μ_33)"
   },
   "ode": {
-    "dX_11": "-beta_1*X_11*(Y_11 + Y_12 + Y_13)/N_1 + r_21*X_21 - l_21*X_11 + r_31*X_31 - l_31*X_11",
-    "dY_11": "beta_1*X_11*(Y_11 + Y_12 + Y_13)/N_1 - gamma_1*Y_11 + r_21*Y_21 - l_21*Y_11 + r_31*Y_31 - l_31*Y_11",
-    "dZ_11": "gamma_1*Y_11 + r_21*Z_21 - l_21*Z_11 + r_31*Z_31 - l_31*Z_11",
-    "dX_12": "-beta_1*X_12*(Y_11 + Y_12 + Y_13)/N_1 + l_12*X_22 - r_12*X_12",
-    "dY_12": "beta_1*X_12*(Y_11 + Y_12 + Y_13)/N_1 - gamma_1*Y_12 + l_12*Y_22 - r_12*Y_12",
-    "dZ_12": "gamma_1*Y_12 + l_12*Z_22 - r_12*Z_12",
-    "dX_13": "-beta_1*X_13*(Y_11 + Y_12 + Y_13)/N_1 + l_13*X_33 - r_13*X_13",
-    "dY_13": "beta_1*X_13*(Y_11 + Y_12 + Y_13)/N_1 - gamma_1*Y_13 + l_13*Y_33 - r_13*Y_13",
-    "dZ_13": "gamma_1*Y_13 + l_13*Z_33 - r_13*Z_13",
-    "dX_21": "-beta_2*X_21*(Y_21 + Y_22 + Y_23)/N_2 + l_21*X_11 - r_21*X_21",
-    "dY_21": "beta_2*X_21*(Y_21 + Y_22 + Y_23)/N_2 - gamma_2*Y_21 + l_21*Y_11 - r_21*Y_21",
-    "dZ_21": "gamma_2*Y_21 + l_21*Z_11 - r_21*Z_21",
-    "dX_22": "-beta_2*X_22*(Y_21 + Y_22 + Y_23)/N_2 + r_12*X_12 - l_12*X_22 + r_32*X_32 - l_32*X_22",
-    "dY_22": "beta_2*X_22*(Y_21 + Y_22 + Y_23)/N_2 - gamma_2*Y_22 + r_12*Y_12 - l_12*Y_22 + r_32*Y_32 - l_32*Y_22",
-    "dZ_22": "gamma_2*Y_22 + r_12*Z_12 - l_12*Z_22 + r_32*Z_32 - l_32*Z_22",
-    "dX_23": "-beta_2*X_23*(Y_21 + Y_22 + Y_23)/N_2 + l_23*X_33 - r_23*X_23",
-    "dY_23": "beta_2*X_23*(Y_21 + Y_22 + Y_23)/N_2 - gamma_2*Y_23 + l_23*Y_33 - r_23*Y_23",
-    "dZ_23": "gamma_2*Y_23 + l_23*Z_33 - r_23*Z_23",
-    "dX_31": "-beta_3*X_31*(Y_31 + Y_32 + Y_33)/N_3 + l_31*X_11 - r_31*X_31",
-    "dY_31": "beta_3*X_31*(Y_31 + Y_32 + Y_33)/N_3 - gamma_3*Y_31 + l_31*Y_11 - r_31*Y_31",
-    "dZ_31": "gamma_3*Y_31 + l_31*Z_11 - r_31*Z_31",
-    "dX_32": "-beta_3*X_32*(Y_31 + Y_32 + Y_33)/N_3 + l_32*X_22 - r_32*X_32",
-    "dY_32": "beta_3*X_32*(Y_31 + Y_32 + Y_33)/N_3 - gamma_3*Y_32 + l_32*Y_22 - r_32*Y_32",
-    "dZ_32": "gamma_3*Y_32 + l_32*Z_22 - r_32*Z_32",
-    "dX_33": "-beta_3*X_33*(Y_31 + Y_32 + Y_33)/N_3 + r_13*X_13 - l_13*X_33 + r_23*X_23 - l_23*X_33",
-    "dY_33": "beta_3*X_33*(Y_31 + Y_32 + Y_33)/N_3 - gamma_3*Y_33 + r_13*Y_13 - l_13*Y_33 + r_23*Y_23 - l_23*Y_33",
-    "dZ_33": "gamma_3*Y_33 + r_13*Z_13 - l_13*Z_33 + r_23*Z_23 - l_23*Z_33"
+    "dX_11": "nu_11 - beta_1*X_11*(Y_11 + Y_12 + Y_13)/(N_11 + N_12 + N_13) - l_21*X_11 - l_31*X_11 + r_21*X_21 + r_31*X_31 - mu_11*X_11",
+    "dY_11": "beta_1*X_11*(Y_11 + Y_12 + Y_13)/(N_11 + N_12 + N_13) - gamma_1*Y_11 - l_21*Y_11 - l_31*Y_11 + r_21*Y_21 + r_31*Y_31 - mu_11*Y_11",
+    "dN_11": "nu_11 - l_21*N_11 - l_31*N_11 + r_21*N_21 + r_31*N_31 - mu_11*N_11",
+    "dX_12": "nu_12 - beta_1*X_12*(Y_11 + Y_12 + Y_13)/(N_11 + N_12 + N_13) + l_12*X_22 - r_12*X_12 - mu_12*X_12",
+    "dY_12": "beta_1*X_12*(Y_11 + Y_12 + Y_13)/(N_11 + N_12 + N_13) - gamma_1*Y_12 + l_12*Y_22 - r_12*Y_12 - mu_12*Y_12",
+    "dN_12": "nu_12 + l_12*N_22 - r_12*N_12 - mu_12*N_12",
+    "dX_13": "nu_13 - beta_1*X_13*(Y_11 + Y_12 + Y_13)/(N_11 + N_12 + N_13) + l_13*X_33 - r_13*X_13 - mu_13*X_13",
+    "dY_13": "beta_1*X_13*(Y_11 + Y_12 + Y_13)/(N_11 + N_12 + N_13) - gamma_1*Y_13 + l_13*Y_33 - r_13*Y_13 - mu_13*Y_13",
+    "dN_13": "nu_13 + l_13*N_33 - r_13*N_13 - mu_13*N_13",
+    "dX_21": "nu_21 - beta_2*X_21*(Y_21 + Y_22 + Y_23)/(N_21 + N_22 + N_23) + l_21*X_11 - r_21*X_21 - mu_21*X_21",
+    "dY_21": "beta_2*X_21*(Y_21 + Y_22 + Y_23)/(N_21 + N_22 + N_23) - gamma_2*Y_21 + l_21*Y_11 - r_21*Y_21 - mu_21*Y_21",
+    "dN_21": "nu_21 + l_21*N_11 - r_21*N_21 - mu_21*N_21",
+    "dX_22": "nu_22 - beta_2*X_22*(Y_21 + Y_22 + Y_23)/(N_21 + N_22 + N_23) - l_12*X_22 - l_32*X_22 + r_12*X_12 + r_32*X_32 - mu_22*X_22",
+    "dY_22": "beta_2*X_22*(Y_21 + Y_22 + Y_23)/(N_21 + N_22 + N_23) - gamma_2*Y_22 - l_12*Y_22 - l_32*Y_22 + r_12*Y_12 + r_32*Y_32 - mu_22*Y_22",
+    "dN_22": "nu_22 - l_12*N_22 - l_32*N_22 + r_12*N_12 + r_32*N_32 - mu_22*N_22",
+    "dX_23": "nu_23 - beta_2*X_23*(Y_21 + Y_22 + Y_23)/(N_21 + N_22 + N_23) + l_23*X_33 - r_23*X_23 - mu_23*X_23",
+    "dY_23": "beta_2*X_23*(Y_21 + Y_22 + Y_23)/(N_21 + N_22 + N_23) - gamma_2*Y_23 + l_23*Y_33 - r_23*Y_23 - mu_23*Y_23",
+    "dN_23": "nu_23 + l_23*N_33 - r_23*N_23 - mu_23*N_23",
+    "dX_31": "nu_31 - beta_3*X_31*(Y_31 + Y_32 + Y_33)/(N_31 + N_32 + N_33) + l_31*X_11 - r_31*X_31 - mu_31*X_31",
+    "dY_31": "beta_3*X_31*(Y_31 + Y_32 + Y_33)/(N_31 + N_32 + N_33) - gamma_3*Y_31 + l_31*Y_11 - r_31*Y_31 - mu_31*Y_31",
+    "dN_31": "nu_31 + l_31*N_11 - r_31*N_31 - mu_31*N_31",
+    "dX_32": "nu_32 - beta_3*X_32*(Y_31 + Y_32 + Y_33)/(N_31 + N_32 + N_33) + l_32*X_22 - r_32*X_32 - mu_32*X_32",
+    "dY_32": "beta_3*X_32*(Y_31 + Y_32 + Y_33)/(N_31 + N_32 + N_33) - gamma_3*Y_32 + l_32*Y_22 - r_32*Y_32 - mu_32*Y_32",
+    "dN_32": "nu_32 + l_32*N_22 - r_32*N_32 - mu_32*N_32",
+    "dX_33": "nu_33 - beta_3*X_33*(Y_31 + Y_32 + Y_33)/(N_31 + N_32 + N_33) - l_13*X_33 - l_23*X_33 + r_13*X_13 + r_23*X_23 - mu_33*X_33",
+    "dY_33": "beta_3*X_33*(Y_31 + Y_32 + Y_33)/(N_31 + N_32 + N_33) - gamma_3*Y_33 - l_13*Y_33 - l_23*Y_33 + r_13*Y_13 + r_23*Y_23 - mu_33*Y_33",
+    "dN_33": "nu_33 - l_13*N_33 - l_23*N_33 + r_13*N_13 + r_23*N_23 - mu_33*N_33"
   },
+  "parameter_table": [
+    {
+      "symbol": "n",
+      "description": "is the number of sub-populations. Note that all parameters are vectors of size n, or matrices of size n × n"
+    },
+    {
+      "symbol": "β_i",
+      "description": "is the transmission rate for each subpopulation; β is a vector of length n"
+    },
+    {
+      "symbol": "γ_i",
+      "description": "is called the removal or recovery rate for each subpopulation; γ is a vector of length n"
+    },
+    {
+      "symbol": "ν_ij",
+      "description": "is the total birth rate for each spatial class; ν is a matrix of size n × n"
+    },
+    {
+      "symbol": "μ_ij",
+      "description": "is the per capita death rate for each spatial class; μ is a vector of length n"
+    },
+    {
+      "symbol": "l_ij",
+      "description": "is the rate at which individuals leave their home subpopulation j and commute to subpopulation i. l is a matrix of size n × n"
+    },
+    {
+      "symbol": "r_ij",
+      "description": "is the rate at which individuals return their home subpopulation j from being in subpopulation i. r is a matrix of size n × n"
+    },
+    {
+      "symbol": "X_ij(0)",
+      "description": "is the initial number of susceptible individuals in each spatial class; X(0) is a matrix of size n × n"
+    },
+    {
+      "symbol": "Y_ij(0)",
+      "description": "is the initial number of infectious individuals in each spatial class; Y(0) is a matrix of size n × n"
+    },
+    {
+      "symbol": "N_ij(0)",
+      "description": "is the initial number of individuals in each spatial class; N(0) is a matrix of size n × n"
+    }
+  ],
+  "nonconserved": [
+    "nu_11",
+    "nu_12",
+    "nu_13",
+    "nu_21",
+    "nu_22",
+    "nu_23",
+    "nu_31",
+    "nu_32",
+    "nu_33",
+    "mu_11",
+    "mu_12",
+    "mu_13",
+    "mu_21",
+    "mu_22",
+    "mu_23",
+    "mu_31",
+    "mu_32",
+    "mu_33"
+  ],
   "defaults": {
     "n": 5,
     "beta": 1.0,
     "gamma": 0.3,
     "r": 2.0,
-    "l": "see code"
+    "l": "see code",
+    "nu": 0,
+    "mu": 0
   },
   "notes": [
-    "The code tracks N_ij instead of Z_ij (Z_ij = N_ij - X_ij - Y_ij).",
-    "The page lists births/deaths (nu_ij, mu_ij), but the code has none."
+    "The page's equations write the recovery rate as gamma; its parameter table and the code give one gamma_i per location, which is used here.",
+    "The code has no births or deaths (nu = mu = 0).",
+    "N_ij is the number of hosts (a state variable), so the ODEs do not sum to zero flow; recovered Z_ij = N_ij - X_ij - Y_ij."
   ],
-  "verify_skip": []
+  "verify_skip": [
+    "conservation"
+  ]
 }

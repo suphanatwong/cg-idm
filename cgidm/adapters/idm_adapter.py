@@ -160,7 +160,8 @@ def spec_from_idm_state(state: dict, use_llm: bool = True) -> ProblemSpec:
         ivs.append(Intervention(name=iv.get("name", ""),
                                 acts_on=_IDM_PARAM.get(iv.get("reducesParam", ""),
                                                        iv.get("reducesParam", "")),
-                                form=iv.get("description", ""), kind=kind, targets=targets))
+                                form=iv.get("description", ""), kind=kind, targets=targets,
+                                effect="reduce" if iv.get("reducesParam") else ""))
 
     hints = sorted({_ascii_sym(h) for sc in scenarios for h in sc.get("compartmentHints") or []
                     if _ascii_sym(h)})
@@ -280,8 +281,12 @@ def to_idm_structure(model: ModelSpec, spec: ProblemSpec, issues: list[str],
         params = {p: model.parameters[p] for p in model.parameters
                   if any(p == b or p.startswith(b + "_") for b in _IV_PARAMS.get(iv.kind, ()))}
         if not iv.kind and iv.acts_on:
-            params = {p: f"modified by {iv.name}" for p in model.parameters
-                      if p == iv.acts_on or p.startswith(iv.acts_on + "_")}
+            eff = next((e for e in tpl.get("parameter_effects", [])
+                        if e["intervention"] == iv.name), None)
+            params = {p: f"modified by {iv.name}" for p in (eff["acts_on"] if eff else [
+                p for p in model.parameters if p == iv.acts_on or p.startswith(iv.acts_on + "_")])}
+            params |= {p: model.parameters[p] for p in (eff["parameters"] if eff else [])
+                       if p in model.parameters}
         mapping.append({"intervention": iv.name, "compartmentsAdded": added,
                         "paramOverrides": params})
     return {

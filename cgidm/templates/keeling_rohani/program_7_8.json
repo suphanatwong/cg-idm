@@ -1,10 +1,10 @@
 {
   "name": "KR_7_8",
   "program": "7.8",
-  "title": "Pairwise SIS approximation",
+  "title": "Pairwise SIS approximation model",
   "chapter": "7. Spatial models",
   "kind": "ode",
-  "description": "Pair-approximation ODE for SIS on a random network with n contacts each: tracks susceptibles [X] and susceptible-infected pairs [XY]; [Y] = N - [X].",
+  "description": "Pair-approximation ODE for SIS on a random network with n contacts each: tracks susceptibles [X] and susceptible-infected pairs [XY]; [Y] = N - [X]. Triples are closed with [ABC] = (n - 1)/n*[AB][BC]/[B].",
   "tags": [
     "SIS",
     "network",
@@ -20,10 +20,13 @@
     "XY": "pair"
   },
   "accepts_modifiers": [],
-  "constraints": [],
+  "constraints": [
+    "All parameters must be positive."
+  ],
+  "units": "",
   "references": [
     {
-      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 7.8: Pairwise SIS approximation.",
+      "citation": "Keeling, M. J. & Rohani, P. (2008). Modeling Infectious Diseases in Humans and Animals. Princeton University Press. Program 7.8: Pairwise SIS approximation model.",
       "link": "https://warwick.ac.uk/fac/cross_fac/zeeman_institute/staffv2/keeling/mid/chapter7/program_7_8/"
     },
     {
@@ -36,14 +39,41 @@
     "XY"
   ],
   "parameters": {
-    "tau": "transmission rate across a contact",
-    "gamma": "recovery rate",
-    "n": "connections per individual"
+    "gamma": "is the recovery rate for infectious individuals",
+    "tau": "is the transmission rate across a contact",
+    "n": "is the number of connections per individual in the population",
+    "N": "is the number of individuals in the population"
   },
   "ode": {
     "dX": "gamma*(N - X) - tau*XY",
     "dXY": "tau*(n - 1)*(n*X - XY)*XY/(n*X) + gamma*(n*N - n*X - XY) - tau*XY - tau*(n - 1)*XY**2/(n*X) - gamma*XY"
   },
+  "parameter_table": [
+    {
+      "symbol": "n",
+      "description": "is the number of connections per individual in the population"
+    },
+    {
+      "symbol": "τ",
+      "description": "is the transmission rate across a contact"
+    },
+    {
+      "symbol": "γ",
+      "description": "is the recovery rate for infectious individuals"
+    },
+    {
+      "symbol": "[Y](0)",
+      "description": "is the initial number of infected individuals in the population. Obviously [X](0)=N-[Y](0)"
+    },
+    {
+      "symbol": "[XY](0)",
+      "description": "is the initial number of X-Y pairs; we set [XY](0)=n[X][Y]/N"
+    },
+    {
+      "symbol": "N",
+      "description": "is the number of individuals in the population"
+    }
+  ],
   "defaults": {
     "n": 4,
     "tau": 0.1,
